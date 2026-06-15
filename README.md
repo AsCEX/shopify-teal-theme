@@ -158,3 +158,9 @@ Visit our [CONTRIBUTING.md](./CONTRIBUTING.md) for a detailed overview of our pr
 ## License
 
 Skeleton Theme is open-sourced under the [MIT](./LICENSE.md) License.
+
+
+
+npx @tailwindcss/cli -i ./src/tailwind.css -o ./assets/tailwind.css --watch
+shopify theme dev --store zion-dota --theme-editor-sync
+shopify theme push

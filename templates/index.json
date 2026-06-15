@@ -9,12 +9,99 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "home",
-      "settings": {}
+    "slideshow": {
+      "type": "slideshow",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/watter_bottle_banner.png",
+            "eyebrow": "New season",
+            "heading": "Built for the mountain",
+            "text": "<p>Explore performance gear made for long days and fresh lines.</p>",
+            "button_label": "Shop the collection",
+            "button_link": "shopify://collections/all",
+            "content_position": "left",
+            "text_alignment": "left"
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/bag_banner.png",
+            "eyebrow": "Fresh tracks",
+            "heading": "Find your next line",
+            "text": "<p>Technical essentials for every day on snow.</p>",
+            "button_label": "Explore gear",
+            "button_link": "shopify://collections/all",
+            "content_position": "left",
+            "text_alignment": "left"
+          }
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ],
+      "settings": {
+        "accessibility_label": "Featured content",
+        "full_width": true,
+        "height": 650,
+        "overlay_opacity": 45,
+        "autoplay": false,
+        "change_slides_speed": 5
+      }
+    },
+    "collection_list": {
+      "type": "collection-list",
+      "settings": {
+        "subheading": "Shop by category",
+        "heading": "Featured Collections",
+        "selected_collections": [
+          "electronics",
+          "home-living",
+          "mens-fashion",
+          "womens-fashion"
+        ],
+        "show_product_count": true,
+        "button_label": "View all collections",
+        "button_link": "shopify://collections"
+      }
+    },
+    "featured_collection": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "Featured collection",
+        "collection": "featured-collection",
+        "products_to_show": 4
+      }
+    },
+    "promo_banner": {
+      "type": "promo-banner",
+      "settings": {
+        "eyebrow": "Summer Sale",
+        "heading": "Up to 40% Off Sitewide!",
+        "text": "Limited time offer on selected items.",
+        "subtext": "Don’t miss out on premium deals before they’re gone.",
+        "button_label": "Shop the Sale",
+        "button_link": ""
+      }
+    },
+    "featured_collection_mFbyVf": {
+      "type": "featured-collection",
+      "name": "Featured collection",
+      "settings": {
+        "heading": "Best Seller",
+        "collection": "featured-collection",
+        "products_to_show": 4
+      }
     }
   },
   "order": [
-    "main"
+    "slideshow",
+    "collection_list",
+    "featured_collection",
+    "promo_banner",
+    "featured_collection_mFbyVf"
   ]
 }
