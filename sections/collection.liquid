@@ -1,41 +1,259 @@
 {% comment %}
-  This section is used in the collection template to render collection page
-  listing all products within a collection.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
+  This section renders the collection shopping page.
+  Shopify Search & Discovery controls which filters appear in collection.filters.
 {% endcomment %}
 
-<h1>{{ collection.title }}</h1>
+<section class="container py-10">
+  <div class="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div>
+      <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-[#178e79]">Shop</p>
+      <h1 class="text-3xl font-semibold text-white md:text-4xl">{{ collection.title }}</h1>
+      {% if collection.description != blank %}
+        <div class="mt-3 max-w-3xl leading-7 text-[#C1C1C1]">{{ collection.description }}</div>
+      {% endif %}
+    </div>
 
-<div class="collection-products">
-  {% paginate collection.products by 20 %}
-    {% for product in collection.products %}
-      <div class="collection-product">
-        {% if product.featured_image %}
-          {% render 'image',
-            class: 'collection-product__image',
-            image: product.featured_image,
-            url: product.url,
-            width: 400,
-            height: 400,
-            crop: 'center'
-          %}
-        {% endif %}
-        <div class="collection-product__content">
-          <p>{{ product.title | escape | link_to: product.url }}</p>
-          <p>{{ product.price | money }}</p>
+    <p class="text-sm text-[#C1C1C1]/80">{{ collection.products_count }} products</p>
+  </div>
+
+  <form id="CollectionFilters-{{ section.id }}" method="get" action="{{ collection.url }}"></form>
+
+    <div class="grid gap-8 lg:grid-cols-[280px_1fr]">
+      <aside class="rounded-lg border border-white/10 bg-[#26282C]/70 p-5 max-h-max">
+        <div class="mb-5 flex items-center justify-between gap-4">
+          <h2 class="text-sm font-bold uppercase tracking-wide text-white">Filter</h2>
+          {% if collection.filters != empty %}
+            <a href="{{ collection.url }}" class="text-sm font-semibold text-[#178e79] hover:text-white">Clear all</a>
+          {% endif %}
         </div>
+
+        {% for filter in collection.filters %}
+          <details class="border-t border-white/10 py-4" open>
+            <summary class="cursor-pointer text-sm font-semibold uppercase tracking-wide text-white">
+              {{ filter.label }}
+            </summary>
+
+            <div class="mt-4 space-y-3">
+              {% case filter.type %}
+                {% when 'boolean', 'list' %}
+                  {% for value in filter.values %}
+                    <label class="flex cursor-pointer items-center justify-between gap-3 text-sm text-[#C1C1C1]">
+                      <span class="flex items-center gap-3">
+                        <input
+                          class="h-4 w-4 accent-[#178e79]"
+                          type="checkbox"
+                          form="CollectionFilters-{{ section.id }}"
+                          name="{{ value.param_name }}"
+                          value="{{ value.value }}"
+                          {% if value.active %}
+                            checked
+                          {% endif %}
+                          {% if value.count == 0 and value.active == false %}
+                            disabled
+                          {% endif %}
+                        >
+                        {{ value.label }}
+                      </span>
+                      <span class="text-xs text-[#C1C1C1]/60">{{ value.count }}</span>
+                    </label>
+                  {% endfor %}
+
+                {% when 'price_range' %}
+                  <div class="grid grid-cols-2 gap-3">
+                    <label class="text-xs font-semibold uppercase tracking-wide text-[#C1C1C1]/70">
+                      Min
+                      <input
+                        class="mt-2 w-full rounded-md border border-white/10 bg-[#191A1C] px-3 py-2 text-sm text-white"
+                        type="number"
+                        form="CollectionFilters-{{ section.id }}"
+                        name="{{ filter.min_value.param_name }}"
+                        min="0"
+                        {% if filter.range_max != blank %}
+                          max="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+                        {% endif %}
+                        {% if filter.min_value.value != blank %}
+                          value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"
+                        {% endif %}
+                        placeholder="0"
+                      >
+                    </label>
+
+                    <label class="text-xs font-semibold uppercase tracking-wide text-[#C1C1C1]/70">
+                      Max
+                      <input
+                        class="mt-2 w-full rounded-md border border-white/10 bg-[#191A1C] px-3 py-2 text-sm text-white"
+                        type="number"
+                        form="CollectionFilters-{{ section.id }}"
+                        name="{{ filter.max_value.param_name }}"
+                        min="0"
+                        {% if filter.range_max != blank %}
+                          max="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+                        {% endif %}
+                        {% if filter.max_value.value != blank %}
+                          value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"
+                        {% endif %}
+                        placeholder="{{ filter.range_max | money_without_currency }}"
+                      >
+                    </label>
+                  </div>
+              {% endcase %}
+            </div>
+          </details>
+        {% endfor %}
+
+        {% if collection.filters == empty %}
+          <p class="text-sm leading-6 text-[#C1C1C1]/80">
+            Add filters in Shopify Search & Discovery to show them here.
+          </p>
+        {% endif %}
+
+        <button class="mt-5 w-full rounded-md bg-[#178e79] px-5 py-3 text-sm font-bold uppercase tracking-wide text-white hover:bg-[#147967]" type="submit" form="CollectionFilters-{{ section.id }}">
+          Apply filters
+        </button>
+      </aside>
+
+      <div>
+        <div class="mb-5 flex flex-col gap-4 border-b border-white/10 pb-5 md:flex-row md:items-center md:justify-between">
+          <div class="flex flex-wrap gap-2">
+            {% for filter in collection.filters %}
+              {% for value in filter.active_values %}
+                <a class="rounded-full border border-[#178e79]/40 bg-[#178e79]/10 px-3 py-1 text-sm text-[#178e79]" href="{{ value.url_to_remove }}">
+                  {{ value.label }} ×
+                </a>
+              {% endfor %}
+
+              {% if filter.type == 'price_range' %}
+                {% if filter.min_value.value != blank or filter.max_value.value != blank %}
+                  <a class="rounded-full border border-[#178e79]/40 bg-[#178e79]/10 px-3 py-1 text-sm text-[#178e79]" href="{{ filter.url_to_remove }}">
+                    {{ filter.min_value.value | default: 0 | money }} - {{ filter.max_value.value | default: filter.range_max | money }} ×
+                  </a>
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <label class="flex items-center gap-3 text-sm font-semibold uppercase tracking-wide text-white">
+            Sort
+            <select class="rounded-md border border-white/10 bg-[#26282C] px-3 py-2 text-sm text-white" name="sort_by" form="CollectionFilters-{{ section.id }}" onchange="this.form.submit()">
+              {% assign sort_by = collection.sort_by | default: collection.default_sort_by %}
+              {% for option in collection.sort_options %}
+                <option
+                  value="{{ option.value }}"
+                  {% if option.value == sort_by %}
+                    selected
+                  {% endif %}
+                >
+                  {{ option.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        {% paginate collection.products by section.settings.products_per_page %}
+          {% if collection.products.size > 0 %}
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              {% for product in collection.products %}
+                <article class="group overflow-hidden rounded-lg border border-white/10 bg-[#191A1C] shadow-[0_12px_30px_rgba(0,0,0,0.25)] transition hover:-translate-y-1 hover:border-[#178e79]/60 hover:shadow-[0_18px_45px_rgba(0,0,0,0.35)]">
+                  <div class="relative aspect-square overflow-hidden bg-[#26282C]">
+                    <a class="block h-full w-full" href="{{ product.url | within: collection }}">
+                      {% if product.featured_image %}
+                        {{
+                          product.featured_image
+                          | image_url: width: 720
+                          | image_tag:
+                            alt: product.title,
+                            loading: 'lazy',
+                            class: 'h-full w-full object-cover transition duration-300 group-hover:scale-105'
+                        }}
+                      {% else %}
+                        <div class="flex h-full w-full items-center justify-center px-6 text-center text-sm text-[#C1C1C1]/70">
+                          {{ product.title }}
+                        </div>
+                      {% endif %}
+                    </a>
+
+                    {% if product.tags contains 'New' or product.tags contains 'new' %}
+                      <span class="absolute left-4 top-4 rounded bg-[#178e79] px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-white shadow-lg">
+                        New
+                      </span>
+                    {% endif %}
+
+                    <button class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#191A1C]/70 text-white/70 backdrop-blur transition hover:border-[#178e79] hover:text-[#178e79]" type="button" aria-label="Add {{ product.title | escape }} to wishlist">
+                      <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z" stroke="currentColor" stroke-width="1.8" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="p-5">
+                    {% if product.type != blank %}
+                      <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-[#C1C1C1]/70">{{ product.type }}</p>
+                    {% endif %}
+
+                    <h3 class="mb-2 text-base font-bold leading-snug text-white">
+                      <a class="transition hover:text-[#178e79]" href="{{ product.url | within: collection }}">{{ product.title }}</a>
+                    </h3>
+
+
+                    {% render 'product-rating', product: product %}
+
+                    <div class="mb-4 text-lg font-bold text-white">{{ product.price | money }}</div>
+
+                    {% assign product_form_id = 'collection-product-form-' | append: section.id | append: '-' | append: product.id %}
+                    {% form 'product', product, id: product_form_id %}
+                      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                      <input type="hidden" name="quantity" value="1">
+                      <button
+                        class="flex w-full items-center justify-center gap-2 rounded-md bg-[#178e79] px-4 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-[#147967] disabled:cursor-not-allowed disabled:opacity-50"
+                        type="submit"
+                        {% unless product.available %}
+                          disabled
+                        {% endunless %}
+                      >
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M6 6h15l-2 8H8L6 6Zm0 0L5.2 3H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                          <circle cx="9" cy="20" r="1.5" fill="currentColor" />
+                          <circle cx="18" cy="20" r="1.5" fill="currentColor" />
+                        </svg>
+                        {% if product.available %}
+                          Add to Cart
+                        {% else %}
+                          Sold Out
+                        {% endif %}
+                      </button>
+                    {% endform %}
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="rounded-lg border border-white/10 bg-[#26282C]/70 p-8 text-center text-[#C1C1C1]">
+              No products match these filters.
+            </div>
+          {% endif %}
+
+          <div class="mt-8">
+            {{ paginate | default_pagination }}
+          </div>
+        {% endpaginate %}
       </div>
-    {% endfor %}
-
-    {{ paginate | default_pagination }}
-  {% endpaginate %}
-</div>
-
+    </div>
+</section>
 
 {% schema %}
 {
   "name": "t:general.collection",
-  "settings": []
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 20
+    }
+  ]
 }
 {% endschema %}

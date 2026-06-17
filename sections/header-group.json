@@ -14,9 +14,9 @@
     "announcement_bar": {
       "type": "announcement-bar",
       "settings": {
-        "announcement_text": "Announcement Text",
-        "background_color": "#07372f",
-        "text_color": "#c1c1c1"
+        "announcement_text": "FREE SHIPPING FOR ORDER OVER $100",
+        "background_color": "#178E79",
+        "text_color": "#FFFFFF"
       }
     },
     "header": {

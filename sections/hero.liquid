@@ -1,0 +1,189 @@
+{% liquid
+  assign text_alignment_class = 'text-left items-start'
+  assign content_position_class = 'justify-start'
+  assign button_alignment_class = 'justify-start'
+
+  case section.settings.text_alignment
+    when 'center'
+      assign text_alignment_class = 'text-center items-center'
+      assign button_alignment_class = 'justify-center'
+    when 'right'
+      assign text_alignment_class = 'text-right items-end'
+      assign button_alignment_class = 'justify-end'
+  endcase
+
+  case section.settings.content_position
+    when 'center'
+      assign content_position_class = 'justify-center'
+    when 'right'
+      assign content_position_class = 'justify-end'
+  endcase
+%}
+
+<section
+  class="relative flex w-full items-center overflow-hidden bg-[#191a1c] bg-cover bg-center bg-no-repeat px-6 py-20 text-[#c1c1c1] border border-[var(--color-border)]"
+  style="
+    min-height: {{ section.settings.height }}px;
+    {% if section.settings.background_image != blank %}
+      background-image: linear-gradient(rgba(25, 26, 28, {{ section.settings.overlay_opacity | divided_by: 100.0 }}), rgba(25, 26, 28, {{ section.settings.overlay_opacity | divided_by: 100.0 }})), url('{{ section.settings.background_image | image_url: width: 2400 }}');
+    {% endif %}
+  "
+>
+  <div class="mx-auto flex w-full max-w-[1600px] {{ content_position_class }}">
+    <div class="flex w-full max-w-3xl flex-col {{ text_alignment_class }}">
+      {% if section.settings.eyebrow != blank %}
+        <p class="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-(--color-primary)">
+          {{ section.settings.eyebrow | escape }}
+        </p>
+      {% endif %}
+
+      {% if section.settings.heading != blank %}
+        <h1 class="text-4xl font-extrabold leading-tight text-white sm:text-5xl md:text-5xl">
+          {{ section.settings.heading | escape }}
+        </h1>
+      {% endif %}
+
+      {% if section.settings.text != blank %}
+        <div class="mt-5 text-sm leading-relaxed sm:text-lg [&_p]:m-0">
+          {{ section.settings.text }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.primary_button_label != blank or section.settings.secondary_button_label != blank %}
+        <div class="mt-8 flex flex-wrap gap-4 {{ button_alignment_class }}">
+          {% if section.settings.primary_button_label != blank %}
+            <a
+              class="inline-flex min-h-12 items-center justify-center rounded-full bg-(--color-primary) px-6 font-bold text-white no-underline transition hover:brightness-110"
+              {% if section.settings.primary_button_link != blank %}
+                href="{{ section.settings.primary_button_link }}"
+              {% else %}
+                role="link"
+                aria-disabled="true"
+              {% endif %}
+            >
+              {{ section.settings.primary_button_label | escape }}
+            </a>
+          {% endif %}
+
+          {% if section.settings.secondary_button_label != blank %}
+            <a
+              class="inline-flex min-h-12 items-center justify-center rounded-full border border-(--color-primary) px-6 font-bold text-white no-underline transition hover:bg-(--color-primary)"
+              {% if section.settings.secondary_button_link != blank %}
+                href="{{ section.settings.secondary_button_link }}"
+              {% else %}
+                role="link"
+                aria-disabled="true"
+              {% endif %}
+            >
+              {{ section.settings.secondary_button_label | escape }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "label": "Overlay opacity",
+      "default": 75
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "min": 400,
+      "max": 900,
+      "step": 25,
+      "unit": "px",
+      "label": "Height",
+      "default": 600
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Content position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "text_alignment",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "New Collection"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Upgrade Your Everyday Style"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Discover premium products designed for comfort, quality, and modern living.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "primary_button_label",
+      "label": "Primary button label",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "primary_button_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_button_label",
+      "label": "Secondary button label",
+      "default": "Learn More"
+    },
+    {
+      "type": "url",
+      "id": "secondary_button_link",
+      "label": "Secondary button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero",
+      "category": "Banner"
+    }
+  ]
+}
+{% endschema %}

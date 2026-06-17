@@ -1,0 +1,24 @@
+{% liquid
+  assign rating_value = product.metafields.reviews.rating.value.rating | default: 0
+  assign rating = rating_value | round
+  assign rating_count = product.metafields.reviews.rating_count | default: 0
+  assign rating_class = class | default: 'mb-7'
+%}
+
+<div class="{{ rating_class }} flex items-center gap-3">
+  <div class="flex text-[#178e79]">
+    {% for i in (1..5) %}
+      {% if i <= rating %}
+        <span>★</span>
+      {% else %}
+        <span>☆</span>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <p class="text-sm text-[#C1C1C1]/80">
+    {{ rating_value | round: 1 }}
+    <span class="text-[#C1C1C1]/50">
+      ({{ rating_count }} review{% if rating_count != 1 %}s{% endif %})
+    </span>
+  </p>
+</div>

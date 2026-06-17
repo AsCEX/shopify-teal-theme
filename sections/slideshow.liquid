@@ -1,11 +1,3 @@
-{% liquid
-  assign slide_count = section.blocks.size
-  assign show_controls = false
-  if slide_count > 1
-    assign show_controls = true
-  endif
-%}
-
 <section
   class="relative w-full{% if section.settings.full_width == false %} container py-4{% endif %}"
   style="--slideshow-height: {{ section.settings.height }}px;"
@@ -17,125 +9,36 @@
     aria-roledescription="carousel"
     aria-label="{{ section.settings.accessibility_label | escape }}"
   >
-    <div class="min-h-[inherit]" aria-live="polite">
-      {% for block in section.blocks %}
-        <article
-          class="absolute inset-0 grid min-h-[inherit] opacity-0 invisible transition-[opacity,visibility] duration-500 ease-in-out motion-reduce:transition-none [&.is-active]:relative [&.is-active]:z-[1] [&.is-active]:visible [&.is-active]:opacity-100{% if forloop.first %} is-active{% endif %}"
-          data-slide
-          data-index="{{ forloop.index0 }}"
-          data-block-id="{{ block.id }}"
-          role="group"
-          aria-roledescription="slide"
-          aria-label="{{ forloop.index }} of {{ slide_count }}"
-          aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
-          {{ block.shopify_attributes }}
-        >
-          <div class="[grid-area:1/1] min-h-[inherit] w-full [&_picture]:block [&_picture]:h-full [&_picture]:min-h-[inherit] [&_picture]:w-full">
-            {% if block.settings.image != blank %}
-              {% liquid
-                assign image_loading = 'lazy'
-                assign image_fetchpriority = 'auto'
-                if forloop.first
-                  assign image_loading = 'eager'
-                  assign image_fetchpriority = 'high'
-                endif
-              %}
-              <picture>
-                {% if block.settings.mobile_image != blank %}
-                  <source
-                    media="(max-width: 749px)"
-                    srcset="
-                      {{ block.settings.mobile_image | image_url: width: 375 }} 375w,
-                      {{ block.settings.mobile_image | image_url: width: 550 }} 550w,
-                      {{ block.settings.mobile_image | image_url: width: 750 }} 750w
-                    "
-                  >
-                {% endif %}
-                {{
-                  block.settings.image
-                  | image_url: width: 2400
-                  | image_tag:
-                    widths: '750, 1100, 1500, 2000, 2400',
-                    sizes: '100vw',
-                    loading: image_loading,
-                    fetchpriority: image_fetchpriority,
-                    class: 'block h-full min-h-[inherit] w-full object-cover'
-                }}
-              </picture>
-            {% else %}
-              {{ 'lifestyle-1' | placeholder_svg_tag: 'block h-full min-h-[inherit] w-full bg-[#26282c] object-cover' }}
-            {% endif %}
-          </div>
-
-          <div
-            class="z-[1] [grid-area:1/1]"
-            style="background: linear-gradient(90deg, rgba(0, 0, 0, {{ section.settings.overlay_opacity | divided_by: 100.0 }}), rgba(0, 0, 0, {{ section.settings.overlay_opacity | times: 0.0035 }}));"
-          ></div>
-
-          <div class="relative z-[2] mx-auto flex w-full max-w-[1600px] items-center pb-28 pt-16 min-[750px]:items-start min-[750px]:pb-24 [grid-area:1/1]{% case block.settings.content_position %}{% when 'center' %} justify-center{% when 'right' %} justify-end{% endcase %}">
-            <div class="w-full pl-8 max-w-[54rem]{% case block.settings.text_alignment %}{% when 'center' %} text-center{% when 'right' %} text-right{% endcase %}">
-              {% if block.settings.eyebrow != blank %}
-                <p class="mb-3 text-[0.78rem] font-bold uppercase tracking-[0.16em] text-(--color-primary)">{{ block.settings.eyebrow | escape }}</p>
-              {% endif %}
-
-              {% if block.settings.heading != blank %}
-                <h2 class="text-[clamp(2.1rem,12vw,3.5rem)] leading-[0.98] tracking-[-0.04em] text-white min-[750px]:text-[clamp(2.25rem,6vw,5rem)]">{{ block.settings.heading | escape }}</h2>
-              {% endif %}
-
-              {% if block.settings.text != blank %}
-                <div class="mt-5 max-w-[38rem] text-[clamp(1rem,1.6vw,1.2rem)] leading-[1.6] [&_p]:m-0{% if block.settings.text_alignment == 'center' %} mx-auto{% elsif block.settings.text_alignment == 'right' %} ml-auto{% endif %}">{{ block.settings.text }}</div>
-              {% endif %}
-
-              {% if block.settings.button_label != blank %}
-                <a
-                  class="mt-7 inline-flex min-h-[46px] items-center justify-center rounded-[7px] bg-(--color-primary) px-6 py-3 font-bold text-white no-underline transition-[filter,transform] duration-200 hover:-translate-y-px hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white motion-reduce:transition-none aria-disabled:cursor-default"
-                  {% if block.settings.button_link != blank %}
-                    href="{{ block.settings.button_link }}"
-                  {% else %}
-                    role="link"
-                    aria-disabled="true"
-                  {% endif %}
-                >
-                  {{ block.settings.button_label | escape }}
-                </a>
-              {% endif %}
-            </div>
-          </div>
-        </article>
-      {% else %}
-        <div class="grid min-h-[inherit] place-items-center p-8">
-          <p>Add a slide to get started.</p>
-        </div>
-      {% endfor %}
+    <div class="min-h-[inherit]" aria-live="polite" data-slides>
+      {% content_for 'blocks' %}
+      <div class="grid min-h-[inherit] place-items-center p-8" data-empty-state hidden>
+        <p>Add a slide to get started.</p>
+      </div>
     </div>
 
-    {% if show_controls %}
-      <div class="absolute bottom-6 left-1/2 z-[3] flex -translate-x-1/2 items-center gap-3">
-        <button class="grid h-[38px] w-[38px] cursor-pointer place-items-center rounded-full border border-white/35 bg-black/35 p-0 text-white backdrop-blur-lg transition-colors duration-200 hover:border-(--color-primary) hover:bg-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white motion-reduce:transition-none min-[750px]:h-[42px] min-[750px]:w-[42px]" type="button" data-previous aria-label="Previous slide">
-          <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true" focusable="false">
-            <path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
-          </svg>
-        </button>
+    <div class="absolute bottom-6 left-1/2 z-[3] flex -translate-x-1/2 items-center gap-3" data-controls hidden>
+      <button class="grid h-[38px] w-[38px] cursor-pointer place-items-center rounded-full border border-white/35 bg-black/35 p-0 text-white backdrop-blur-lg transition-colors duration-200 hover:border-(--color-primary) hover:bg-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white motion-reduce:transition-none min-[750px]:h-[42px] min-[750px]:w-[42px]" type="button" data-previous aria-label="Previous slide">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true" focusable="false">
+          <path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+        </svg>
+      </button>
 
-        <div class="flex gap-[0.45rem] rounded-full bg-black/35 p-3 backdrop-blur-lg" role="group" aria-label="Choose a slide">
-          {% for block in section.blocks %}
-            <button
-              class="h-2 w-2 cursor-pointer rounded-full bg-white/55 p-0 transition-[width,background] duration-200 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white motion-reduce:transition-none [&.is-active]:w-6 [&.is-active]:bg-(--color-primary){% if forloop.first %} is-active{% endif %}"
-              type="button"
-              data-dot="{{ forloop.index0 }}"
-              aria-label="Show slide {{ forloop.index }}"
-              aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
-            ></button>
-          {% endfor %}
-        </div>
+      <div class="flex gap-[0.45rem] rounded-full bg-black/35 p-3 backdrop-blur-lg" role="group" aria-label="Choose a slide" data-dots></div>
 
-        <button class="grid h-[38px] w-[38px] cursor-pointer place-items-center rounded-full border border-white/35 bg-black/35 p-0 text-white backdrop-blur-lg transition-colors duration-200 hover:border-(--color-primary) hover:bg-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white motion-reduce:transition-none min-[750px]:h-[42px] min-[750px]:w-[42px]" type="button" data-next aria-label="Next slide">
-          <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true" focusable="false">
-            <path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
-          </svg>
-        </button>
-      </div>
-    {% endif %}
+      <template data-dot-template>
+        <button
+          class="h-2 w-2 cursor-pointer rounded-full bg-white/55 p-0 transition-[width,background] duration-200 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white motion-reduce:transition-none [&.is-active]:w-6 [&.is-active]:bg-(--color-primary)"
+          type="button"
+          data-dot
+        ></button>
+      </template>
+
+      <button class="grid h-[38px] w-[38px] cursor-pointer place-items-center rounded-full border border-white/35 bg-black/35 p-0 text-white backdrop-blur-lg transition-colors duration-200 hover:border-(--color-primary) hover:bg-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white motion-reduce:transition-none min-[750px]:h-[42px] min-[750px]:w-[42px]" type="button" data-next aria-label="Next slide">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true" focusable="false">
+          <path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+        </svg>
+      </button>
+    </div>
   </slideshow-component>
 </section>
 
@@ -148,11 +51,14 @@
           if (this.initialized) return;
           this.initialized = true;
           this.slides = [...this.querySelectorAll('[data-slide]')];
-          this.dots = [...this.querySelectorAll('[data-dot]')];
-          this.currentIndex = Math.max(0, this.slides.findIndex((slide) => slide.classList.contains('is-active')));
+          this.currentIndex = 0;
           this.autoplay = this.dataset.autoplay === 'true';
           this.speed = Number(this.dataset.speed) || 5000;
           this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          this.setupSlides();
+          this.setupDots();
+          this.updateSlides();
 
           if (this.slides.length < 2) return;
 
@@ -170,8 +76,43 @@
           document.addEventListener('visibilitychange', this.handleVisibility);
           document.addEventListener('shopify:block:select', this.handleBlockSelect);
 
-          this.updateSlides();
           this.startTimer();
+        }
+
+        setupSlides() {
+          this.slides.forEach((slide, index) => {
+            slide.dataset.index = index;
+            slide.setAttribute('aria-label', `${index + 1} of ${this.slides.length}`);
+          });
+
+          const firstImage = this.slides[0]?.querySelector('img');
+          if (firstImage) {
+            firstImage.loading = 'eager';
+            firstImage.fetchPriority = 'high';
+          }
+
+          const controls = this.querySelector('[data-controls]');
+          if (controls) controls.hidden = this.slides.length < 2;
+
+          const emptyState = this.querySelector('[data-empty-state]');
+          if (emptyState) emptyState.hidden = this.slides.length > 0;
+        }
+
+        setupDots() {
+          const dotsContainer = this.querySelector('[data-dots]');
+          const dotTemplate = this.querySelector('[data-dot-template]');
+          if (!dotsContainer || !dotTemplate) {
+            this.dots = [];
+            return;
+          }
+
+          this.slides.forEach((slide, index) => {
+            const dot = dotTemplate.content.firstElementChild.cloneNode(true);
+            dot.dataset.dot = index;
+            dot.setAttribute('aria-label', `Show slide ${index + 1}`);
+            dotsContainer.append(dot);
+          });
+          this.dots = [...dotsContainer.querySelectorAll('[data-dot]')];
         }
 
         disconnectedCallback() {
@@ -304,74 +245,15 @@
   ],
   "blocks": [
     {
-      "type": "slide",
-      "name": "Slide",
-      "settings": [
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image"
-        },
-        {
-          "type": "image_picker",
-          "id": "mobile_image",
-          "label": "Mobile image"
-        },
-        {
-          "type": "text",
-          "id": "eyebrow",
-          "label": "Eyebrow",
-          "default": "New season"
-        },
-        {
-          "type": "text",
-          "id": "heading",
-          "label": "Heading",
-          "default": "Built for the mountain"
-        },
-        {
-          "type": "richtext",
-          "id": "text",
-          "label": "Text",
-          "default": "<p>Explore performance gear made for long days and fresh lines.</p>"
-        },
-        {
-          "type": "text",
-          "id": "button_label",
-          "label": "Button label",
-          "default": "Shop the collection"
-        },
-        {
-          "type": "url",
-          "id": "button_link",
-          "label": "Button link"
-        },
-        {
-          "type": "select",
-          "id": "content_position",
-          "label": "Content position",
-          "options": [
-            { "value": "left", "label": "Left" },
-            { "value": "center", "label": "Center" },
-            { "value": "right", "label": "Right" }
-          ],
-          "default": "left"
-        },
-        {
-          "type": "text_alignment",
-          "id": "text_alignment",
-          "label": "Text alignment",
-          "default": "left"
-        }
-      ]
+      "type": "_slide"
     }
   ],
   "presets": [
     {
       "name": "Slideshow",
       "blocks": [
-        { "type": "slide" },
-        { "type": "slide" }
+        { "type": "_slide" },
+        { "type": "_slide" }
       ],
       "category": "Banner"
     }

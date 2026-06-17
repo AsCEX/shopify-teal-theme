@@ -1,0 +1,166 @@
+<article
+  class="{% if request.visual_preview_mode %}relative grid min-h-[320px] visible opacity-100{% else %}absolute inset-0 grid min-h-[inherit] invisible opacity-0 transition-[opacity,visibility] duration-500 ease-in-out motion-reduce:transition-none [&.is-active]:relative [&.is-active]:z-[1] [&.is-active]:visible [&.is-active]:opacity-100{% endif %}"
+  data-slide
+  data-block-id="{{ block.id }}"
+  role="group"
+  aria-roledescription="slide"
+  aria-hidden="true"
+  {{ block.shopify_attributes }}
+>
+  <div class="[grid-area:1/1] min-h-[inherit] w-full [&_picture]:block [&_picture]:h-full [&_picture]:min-h-[inherit] [&_picture]:w-full">
+    {% if block.settings.image != blank %}
+      <picture>
+        {% if block.settings.mobile_image != blank %}
+          <source
+            media="(max-width: 749px)"
+            srcset="
+              {{ block.settings.mobile_image | image_url: width: 375 }} 375w,
+              {{ block.settings.mobile_image | image_url: width: 550 }} 550w,
+              {{ block.settings.mobile_image | image_url: width: 750 }} 750w
+            "
+          >
+        {% endif %}
+        {{
+          block.settings.image
+          | image_url: width: 2400
+          | image_tag:
+            widths: '750, 1100, 1500, 2000, 2400',
+            sizes: '100vw',
+            loading: 'lazy',
+            class: 'block h-full min-h-[inherit] w-full object-cover'
+        }}
+      </picture>
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'block h-full min-h-[inherit] w-full bg-[#26282c] object-cover' }}
+    {% endif %}
+  </div>
+
+  <div
+    class="z-[1] [grid-area:1/1]"
+    style="background: linear-gradient(90deg, rgba(0, 0, 0, {{ section.settings.overlay_opacity | divided_by: 100.0 }}), rgba(0, 0, 0, {{ section.settings.overlay_opacity | times: 0.0035 }}));"
+  ></div>
+
+  <div class="relative z-[2] mx-auto flex w-full max-w-[1600px] items-center pb-28 pt-16 min-[750px]:items-start min-[750px]:pb-24 [grid-area:1/1]{% case block.settings.content_position %}{% when 'center' %} justify-center{% when 'right' %} justify-end{% endcase %}">
+    <div class="w-full max-w-[54rem] pl-8{% case block.settings.text_alignment %}{% when 'center' %} text-center{% when 'right' %} text-right{% endcase %}">
+      {% if block.settings.eyebrow != blank %}
+        <p class="mb-3 text-[0.78rem] font-bold uppercase tracking-[0.16em] text-(--color-primary)">{{ block.settings.eyebrow | escape }}</p>
+      {% endif %}
+
+      {% if block.settings.heading != blank %}
+        <h2 class="text-[clamp(2.1rem,12vw,3.5rem)] leading-[0.98] tracking-[-0.04em] text-white min-[750px]:text-[clamp(2.25rem,6vw,5rem)]">{{ block.settings.heading | escape }}</h2>
+      {% endif %}
+
+      {% if block.settings.text != blank %}
+        <div class="mt-5 max-w-[38rem] text-[clamp(1rem,1.6vw,1.2rem)] leading-[1.6] [&_p]:m-0{% if block.settings.text_alignment == 'center' %} mx-auto{% elsif block.settings.text_alignment == 'right' %} ml-auto{% endif %}">{{ block.settings.text }}</div>
+      {% endif %}
+
+      {% if block.settings.button_label != blank %}
+        <a
+          class="mt-7 inline-flex min-h-[46px] items-center justify-center rounded-[7px] bg-(--color-primary) px-6 py-3 font-bold text-white no-underline transition-[filter,transform] duration-200 hover:-translate-y-px hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white motion-reduce:transition-none aria-disabled:cursor-default"
+          {% if block.settings.button_link != blank %}
+            href="{{ block.settings.button_link }}"
+          {% else %}
+            role="link"
+            aria-disabled="true"
+          {% endif %}
+        >
+          {{ block.settings.button_label | escape }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Slide",
+  "tag": null,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "New season"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Built for the mountain"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Explore performance gear made for long days and fresh lines.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop the collection"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Content position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "text_alignment",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "left"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slide - Left",
+      "settings": {
+        "content_position": "left",
+        "text_alignment": "left",
+        "eyebrow": "New season",
+        "heading": "Built for the mountain"
+      }
+    },
+    {
+      "name": "Slide - Center",
+      "settings": {
+        "content_position": "center",
+        "text_alignment": "center",
+        "eyebrow": "New season",
+        "heading": "Built for the mountain"
+      }
+    },
+    {
+      "name": "Slide - Right",
+      "settings": {
+        "content_position": "right",
+        "text_alignment": "right",
+        "eyebrow": "New season",
+        "heading": "Built for the mountain"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,11 +1,16 @@
-<section class="flex flex-col container p-4">
+<section class="flex flex-col container" style="
+    {% if section.settings.padding_top > 0 %} padding-top: {{ section.settings.padding_top }}px; {% endif %}
+    {% if section.settings.padding_bottom > 0 %} padding-bottom: {{ section.settings.padding_bottom }}px; {% endif %}
+    {% if section.settings.padding_left > 0 %} padding-left: {{ section.settings.padding_left }}px; {% endif %}
+    {% if section.settings.padding_right > 0 %} padding-right: {{ section.settings.padding_right }}px; {% endif %}
+  ">
   {% assign collection = section.settings.collection %}
 
   {% if collection != blank %}
     <div class="page-width">
       <h2 class="text-3xl font-bold text-white md:text-4xl py-4">{{ section.settings.heading | default: collection.title }}</h2>
 
-      <div class="product-grid pt-2">
+      <div class="product-grid">
         {% for product in collection.products limit: section.settings.products_to_show %}
           <article class="product-card">
             <a class="product-card__image" href="{{ product.url }}">
@@ -24,7 +29,7 @@
               </h3>
 
               {% assign judgeme_badge = product.metafields.judgeme.badge %}
-              <div class="product-card__rating {% if judgeme_badge == blank %}rate-0{% endif %}">
+              <div class="product-card__rating {% if judgeme_badge == blank %}rate-0{% endif %}">asdx
                 <div class="jdgm-widget jdgm-preview-badge" data-id="{{ product.id }}">
                   {% if judgeme_badge != blank %}
                     {{ judgeme_badge }}
@@ -32,7 +37,7 @@
                     <div class="jdgm-prev-badge" data-average-rating="0.00" data-number-of-reviews="0">
                       <span class="jdgm-prev-badge__stars" aria-label="0 out of 5 stars">
                         {% for star in (1..5) %}
-                          <span class="jdgm-star jdgm--off" aria-hidden="true">★</span>
+                          <span class="jdgm-star jdgm--off" aria-hidden="true">★+</span>
                         {% endfor %}
                       </span>
                       <span class="jdgm-prev-badge__text">(0)</span>
@@ -96,6 +101,46 @@
       "max": 12,
       "step": 1,
       "default": 4
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left",
+      "label": "Padding Left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right",
+      "label": "Padding Right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
     }
   ],
   "presets": [

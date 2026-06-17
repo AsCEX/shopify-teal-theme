@@ -8,42 +8,44 @@
 
       <div class="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
 
-        <div class="flex items-center gap-5">
-          <div class="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#191A1C] text-[#178e79] sm:flex">
-            <svg viewBox="0 0 24 24" class="h-8 w-8 fill-current" aria-hidden="true">
-              <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a2 2 0 0 1 0 2.8ZM7.5 8.5A1.5 1.5 0 1 0 7.5 5.5a1.5 1.5 0 0 0 0 3Z" />
-            </svg>
+        <div class="flex gap-4 items-center">
+          <div class="flex items-center gap-5">
+            <div class="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#191A1C] text-[#178e79] sm:flex">
+              <svg viewBox="0 0 24 24" class="h-8 w-8 fill-current" aria-hidden="true">
+                <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a2 2 0 0 1 0 2.8ZM7.5 8.5A1.5 1.5 0 1 0 7.5 5.5a1.5 1.5 0 0 0 0 3Z" />
+              </svg>
+            </div>
+
+            <div>
+              {% if section.settings.eyebrow != blank %}
+                <p class="text-sm font-semibold uppercase tracking-[0.25em] text-white/70">
+                  {{ section.settings.eyebrow }}
+                </p>
+              {% endif %}
+
+              {% if section.settings.heading != blank %}
+                <h2 class="mt-1 text-xl font-bold text-white md:text-2xl">
+                  {{ section.settings.heading }}
+                </h2>
+              {% endif %}
+            </div>
           </div>
 
-          <div>
-            {% if section.settings.eyebrow != blank %}
-              <p class="text-sm font-semibold uppercase tracking-[0.25em] text-white/70">
-                {{ section.settings.eyebrow }}
+          <div class="hidden h-12 w-px bg-white/25 lg:block mx-4"></div>
+
+          <div class="max-w-md">
+            {% if section.settings.text != blank %}
+              <p class="text-base font-semibold text-white">
+                {{ section.settings.text }}
               </p>
             {% endif %}
 
-            {% if section.settings.heading != blank %}
-              <h2 class="mt-1 text-2xl font-bold text-white md:text-3xl lg:text-4xl">
-                {{ section.settings.heading }}
-              </h2>
+            {% if section.settings.subtext != blank %}
+              <p class="mt-1 text-sm text-white/75">
+                {{ section.settings.subtext }}
+              </p>
             {% endif %}
           </div>
-        </div>
-
-        <div class="hidden h-12 w-px bg-white/25 lg:block"></div>
-
-        <div class="max-w-md">
-          {% if section.settings.text != blank %}
-            <p class="text-base font-semibold text-white">
-              {{ section.settings.text }}
-            </p>
-          {% endif %}
-
-          {% if section.settings.subtext != blank %}
-            <p class="mt-1 text-sm text-white/75">
-              {{ section.settings.subtext }}
-            </p>
-          {% endif %}
         </div>
 
         {% if section.settings.button_label != blank %}

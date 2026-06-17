@@ -12,7 +12,7 @@
 {% enddoc %}
 
 <div
-  class="group {{ block.settings.layout_direction }}"
+  class="flex section-group w-full"
   style="
     --padding: {{ block.settings.padding }}px;
     --alignment: {{ block.settings.alignment }};
@@ -22,11 +22,27 @@
   {% content_for 'blocks' %}
 </div>
 
+{% stylesheet %}
+  .section-group > * {
+    flex: 1 1 0px;
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
   "name": "t:general.group",
   "blocks": [{ "type": "@theme" }],
   "settings": [
+    {
+      "type": "select",
+      "id": "layout_width",
+      "label": "Layout Width",
+      "default": "fullwidth",
+      "options": [
+        { "value": "fullwidth", "label": "Fullwidth" },
+        { "value": "boxed", "label": "Boxed" }
+      ]
+    },
     {
       "type": "select",
       "id": "layout_direction",
