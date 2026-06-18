@@ -1,0 +1,34 @@
+<!-- Product Section -->
+<main class="mx-auto container py-12">
+    <div class="grid gap-12 lg:grid-cols-2">
+    {% content_for 'blocks' %}
+    </div>
+</main>
+
+{% schema %}
+{
+  "name": "Product Information",
+  "blocks": [
+    {
+      "type": "_product-media"
+    },
+    {
+      "type": "_product-details"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product information",
+      "category": "Banner",
+      "blocks": [
+        {
+          "type": "_product-media"
+        },
+        {
+          "type": "_product-details"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

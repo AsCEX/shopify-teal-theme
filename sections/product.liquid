@@ -287,14 +287,103 @@
 
   <!-- Product Section -->
   <main class="mx-auto container py-12">
+    
     {% assign current_variant = product.selected_or_first_available_variant %}
     {% assign current_media = current_variant.featured_media | default: product.featured_media %}
 
-    <div class="grid gap-12 lg:grid-cols-2">
+    <div class="grid gap-12 lg:grid-cols-2" data-section-id="{{ section.id }}">
+
+        <!-- Product Gallery -->
+        <div class="flex flex-col-reverse gap-5 md:flex-row">
+          {% render 'product-media',
+            product: product,
+            section: section
+          %}
+        </div>
+
+  <!-- Product Information -->
+  <div class="flex flex-col justify-center">
+    {% for block in section.blocks %}
+      <div
+        class="product-block product-block--{{ block.type | handle }}"
+        {{ block.shopify_attributes }}
+      >
+        {% case block.type %}
+
+          {% when '@app' %}
+            {% render block %}
+
+          {% when 'vendor' %}
+            <p class="text-sm uppercase tracking-wide">
+              {{ product.vendor }}
+            </p>
+
+          {% when 'title' %}
+            <h1 class="text-3xl font-bold">
+              {{ product.title }}
+            </h1>
+
+          {% comment %} {% when 'price' %}
+            {% render 'product-price',
+              product: product,
+              use_variant: true
+            %} {% endcomment %}
+
+          {% when 'description' %}
+            <div class="rte">
+              {{ product.description }}
+            </div>
+
+          {% comment %} {% when 'variant_picker' %}
+            {% render 'product-variant-picker',
+              product: product,
+              block: block,
+              section: section
+            %}
+
+          {% when 'quantity_selector' %}
+            {% render 'quantity-selector',
+              product: product,
+              block: block
+            %}
+
+          {% when 'buy_buttons' %}
+            {% render 'buy-buttons',
+              product: product,
+              block: block,
+              section: section
+            %} {% endcomment %}
+
+          {% when 'custom_liquid' %}
+            {{ block.settings.custom_liquid }}
+
+          {% when 'text' %}
+            <div class="rte">
+              {{ block.settings.text }}
+            </div>
+
+        {% endcase %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Product Tabs / Details -->
+<section class="mt-16" data-product-details>
+  {% render 'product-tab-details',
+    product: product,
+    section: section
+  %}
+</section>
+    
+
+
+    {% comment %} <div class="grid gap-12 lg:grid-cols-2">
+
       <!-- Product Gallery -->
       <div class="flex flex-col-reverse md:flex-row gap-5">
+
         <!-- Thumbnails -->
-        
         <div class="flex flex-row no-wrap w-full overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:w-28 flex-col gap-3 md:flex-col">
           {% for media in product.media %}
             {% if media.media_type == 'image' %}
@@ -344,6 +433,7 @@
             </div>
           {% endif %}
         </div>
+        
       </div>
 
       <!-- Product Info -->
@@ -680,7 +770,8 @@
         </div>
       </div>
 
-    </section>
+    </section> {% endcomment %}
+
   </main>
 
 <script>

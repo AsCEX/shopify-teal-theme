@@ -10,7 +10,30 @@
 {
   "sections": {
     "main": {
-      "type": "product",
+      "type": "product-information",
+      "blocks": {
+        "product_media": {
+          "type": "_product-media",
+          "settings": {}
+        },
+        "product_details": {
+          "type": "_product-details",
+          "blocks": {
+            "product_title": {
+              "type": "_product-title",
+              "settings": {}
+            }
+          },
+          "block_order": [
+            "product_title"
+          ],
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "product_media",
+        "product_details"
+      ],
       "settings": {}
     }
   },

@@ -29,7 +29,7 @@
               </h3>
 
               {% assign judgeme_badge = product.metafields.judgeme.badge %}
-              <div class="product-card__rating {% if judgeme_badge == blank %}rate-0{% endif %}">asdx
+              <div class="product-card__rating {% if judgeme_badge == blank %}rate-0{% endif %}">
                 <div class="jdgm-widget jdgm-preview-badge" data-id="{{ product.id }}">
                   {% if judgeme_badge != blank %}
                     {{ judgeme_badge }}

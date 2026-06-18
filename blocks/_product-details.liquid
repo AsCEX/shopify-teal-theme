@@ -1,0 +1,38 @@
+{% liquid
+  assign current_product = closest.product | default: product
+%}
+
+<div
+  class="product-details flex flex-col gap-6"
+  data-product-details
+  data-product-id="{{ current_product.id }}"
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+{% schema %}
+{
+  "name": "Product details",
+  "blocks": [
+    {
+      "type": "_product-title"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+  ],
+  "presets": [
+    {
+      "name": "Product details",
+      "blocks": [
+        {
+          "type": "_product-title"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

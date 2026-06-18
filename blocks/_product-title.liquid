@@ -1,0 +1,68 @@
+{% liquid
+  assign current_product = closest.product | default: product
+%}
+
+{% assign breadcrumb_collection = collection | default: current_product.collections.first %}
+{% assign product_category = breadcrumb_collection.title | default: current_product.type %}
+
+<!-- Breadcrumb -->
+<nav class="mb-8 flex flex-wrap items-center gap-2 text-sm text-[#C1C1C1]/70" aria-label="Breadcrumb">
+    <a href="{{ routes.root_url }}" class="hover:text-[#178e79]">Home</a>
+    <span>/</span>
+    <a href="{{ routes.all_products_collection_url }}" class="hover:text-[#178e79]">Shop</a>
+    {% if breadcrumb_collection != blank %}
+    <span>/</span>
+    <a href="{{ breadcrumb_collection.url }}" class="hover:text-[#178e79]">{{ breadcrumb_collection.title }}</a>
+    {% endif %}
+    <span>/</span>
+    <span class="text-white">{{ current_product.title }}</span>
+</nav>
+
+{% if product_category != blank %}
+    <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-[#178e79]">
+    {{ product_category }}
+    </p>
+{% endif %}
+
+<h1 class="mb-4 text-4xl font-semibold tracking-tight text-white md:text-5xl">
+    {{ current_product.title }}
+</h1>
+
+
+{% schema %}
+{
+  "name": "Product title",
+  "settings": [
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "Text size",
+      "options": [
+        {
+          "value": "text-2xl",
+          "label": "Small"
+        },
+        {
+          "value": "text-3xl",
+          "label": "Medium"
+        },
+        {
+          "value": "text-4xl",
+          "label": "Large"
+        },
+        {
+          "value": "text-5xl",
+          "label": "Extra large"
+        }
+      ],
+      "default": "text-4xl"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product title",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

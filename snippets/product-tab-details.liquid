@@ -1,0 +1,170 @@
+
+      <!-- Tabs -->
+      <div class="flex flex-wrap gap-8 border-b border-white/10 text-sm font-semibold uppercase tracking-wide text-white/80" role="tablist" aria-label="Product details">
+        <button class="border-b-2 border-[#178e79] pb-5 text-white" type="button" role="tab" aria-selected="true" data-product-tab="description">
+          Product Details
+        </button>
+        <button class="border-b-2 border-transparent pb-5 hover:text-[#178e79]" type="button" role="tab" aria-selected="false" data-product-tab="shipping">
+          Shipping & Returns
+        </button>
+        <button class="border-b-2 border-transparent pb-5 hover:text-[#178e79]" type="button" role="tab" aria-selected="false" data-product-tab="reviews">
+          Reviews
+        </button>
+      </div>
+
+      <div class="grid gap-10 py-10 lg:grid-cols-2 px-6">
+        <!-- Description -->
+        <div class="min-h-[220px]">
+          <div data-product-tab-panel="description">
+            {% assign category_namespace = section.settings.category_metafield_namespace | default: 'shopify' %}
+            {% assign category_metaobject_field = section.settings.category_metaobject_field | default: 'label' %}
+            {% assign material_metafield = product.metafields[category_namespace][section.settings.category_material_key] %}
+            {% assign insulation_metafield = product.metafields[category_namespace][section.settings.category_insulation_key] %}
+            {% assign lid_metafield = product.metafields[category_namespace][section.settings.category_lid_key] %}
+            {% assign safety_metafield = product.metafields[category_namespace][section.settings.category_safety_key] %}
+
+            {% if material_metafield != blank or insulation_metafield != blank or lid_metafield != blank or safety_metafield != blank %}
+              <dl class="grid max-w-2xl gap-4">
+                {% if material_metafield != blank %}
+                  <div class="grid gap-2 sm:grid-cols-[180px_1fr]">
+                    <dt class="font-semibold text-white">Material</dt>
+                    <dd class="category-metafield-value text-[#C1C1C1]">
+                      {% if material_metafield.type contains 'metaobject_reference' %}
+                        {{ material_metafield | metafield_tag: field: category_metaobject_field }}
+                      {% else %}
+                        {{ material_metafield | metafield_tag }}
+                      {% endif %}
+                    </dd>
+                  </div>
+                {% endif %}
+
+                {% if insulation_metafield != blank %}
+                  <div class="grid gap-2 sm:grid-cols-[180px_1fr]">
+                    <dt class="font-semibold text-white">Insulation type</dt>
+                    <dd class="category-metafield-value text-[#C1C1C1]">
+                      {% if insulation_metafield.type contains 'metaobject_reference' %}
+                        {{ insulation_metafield | metafield_tag: field: category_metaobject_field }}
+                      {% else %}
+                        {{ insulation_metafield | metafield_tag }}
+                      {% endif %}
+                    </dd>
+                  </div>
+                {% endif %}
+
+                {% if lid_metafield != blank %}
+                  <div class="grid gap-2 sm:grid-cols-[180px_1fr]">
+                    <dt class="font-semibold text-white">Lid type</dt>
+                    <dd class="category-metafield-value text-[#C1C1C1]">
+                      {% if lid_metafield.type contains 'metaobject_reference' %}
+                        {{ lid_metafield | metafield_tag: field: category_metaobject_field }}
+                      {% else %}
+                        {{ lid_metafield | metafield_tag }}
+                      {% endif %}
+                    </dd>
+                  </div>
+                {% endif %}
+
+                {% if safety_metafield != blank %}
+                  <div class="grid gap-2 sm:grid-cols-[180px_1fr]">
+                    <dt class="font-semibold text-white">Safety certifications</dt>
+                    <dd class="category-metafield-value text-[#C1C1C1]">
+                      {% if safety_metafield.type contains 'metaobject_reference' %}
+                        {{ safety_metafield | metafield_tag: field: category_metaobject_field }}
+                      {% else %}
+                        {{ safety_metafield | metafield_tag }}
+                      {% endif %}
+                    </dd>
+                  </div>
+                {% endif %}
+              </dl>
+            {% endif %}
+          </div>
+
+          <div class="hidden max-w-2xl leading-8" data-product-tab-panel="shipping">
+            {% if product.metafields.custom.shipping_returns != blank %}
+              {{ product.metafields.custom.shipping_returns | metafield_tag }}
+            {% else %}
+              <p>{{ section.settings.shipping_fallback }}</p>
+            {% endif %}
+          </div>
+
+          <div class="hidden max-w-2xl leading-8" data-product-tab-panel="reviews" data-product-reviews-panel>
+            {% assign judgeme_widget = product.metafields.judgeme.widget %}
+
+            <div
+              id="judgeme_product_reviews"
+              class="jdgm-widget jdgm-review-widget"
+              data-id="{{ product.id }}"
+              data-product-title="{{ product.title | escape }}"
+              data-handle="{{ product.handle }}"
+              data-auto-install="false"
+            >
+              {{ judgeme_widget }}
+            </div>
+
+            {% if judgeme_widget == blank and product.metafields.custom.reviews_content != blank %}
+              {{ product.metafields.custom.reviews_content | metafield_tag }}
+            {% elsif judgeme_widget == blank %}
+              <p>{{ section.settings.reviews_fallback }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Service Cards -->
+        <div class="grid gap-5 rounded-xl max-h-[220px] border border-white/10 bg-[#26282C]/70 p-8 sm:grid-cols-2">
+          <div class="flex items-start gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#178e79] text-[#178e79]">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <path d="M3 7h11v10H3V7Z" stroke="currentColor" stroke-width="1.7" />
+                <path d="M14 10h4l3 3v4h-7v-7Z" stroke="currentColor" stroke-width="1.7" />
+                <circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="1.7" />
+                <circle cx="18" cy="18" r="2" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="mb-1 font-semibold uppercase text-white">{{ section.settings.service_1_title }}</h3>
+              <p class="text-sm text-[#C1C1C1]/70">{{ section.settings.service_1_text }}</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#178e79] text-[#178e79]">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <path d="M4 7h16v10H4V7Z" stroke="currentColor" stroke-width="1.7" />
+                <path d="M8 11h8" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="mb-1 font-semibold uppercase text-white">{{ section.settings.service_2_title }}</h3>
+              <p class="text-sm text-[#C1C1C1]/70">{{ section.settings.service_2_text }}</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#178e79] text-[#178e79]">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <path d="M20 12a8 8 0 1 1-2.3-5.7" stroke="currentColor" stroke-width="1.7" />
+                <path d="M20 5v5h-5" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="mb-1 font-semibold uppercase text-white">{{ section.settings.service_3_title }}</h3>
+              <p class="text-sm text-[#C1C1C1]/70">{{ section.settings.service_3_text }}</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#178e79] text-[#178e79]">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <path d="M18 10a6 6 0 0 0-12 0v4a3 3 0 0 0 3 3h1" stroke="currentColor" stroke-width="1.7" />
+                <path d="M18 10v7a3 3 0 0 1-3 3h-2" stroke="currentColor" stroke-width="1.7" />
+                <path d="M6 14H4v-4h2m12 4h2v-4h-2" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="mb-1 font-semibold uppercase text-white">{{ section.settings.service_4_title }}</h3>
+              <p class="text-sm text-[#C1C1C1]/70">{{ section.settings.service_4_text }}</p>
+            </div>
+          </div>
+        </div>
+      </div>

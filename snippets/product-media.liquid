@@ -1,0 +1,50 @@
+<!-- Thumbnails -->
+<div class="flex flex-row no-wrap w-full overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:w-28 flex-col gap-3 md:flex-col">
+    {% for media in product.media %}
+    {% if media.media_type == 'image' %}
+        {% assign media_alt = media.alt | default: product.title %}
+        {% assign thumbnail_alt = media_alt | append: ' thumbnail' %}
+        <button
+        class="flex-none overflow-hidden rounded-lg border bg-[#26282C] p-0 hover:border-[#178e79] {% if media.id == current_media.id %}border-[#178e79]{% else %}border-white/10{% endif %}"
+        type="button"
+        data-product-thumbnail
+        data-media-id="{{ media.id }}"
+        data-media-src="{{ media.preview_image | image_url: width: 1200 }}"
+        data-media-alt="{{ media_alt | escape }}"
+        >
+        {{
+            media.preview_image
+            | image_url: width: 240
+            | image_tag:
+            alt: thumbnail_alt,
+            class: 'h-24 w-full rounded-md object-cover',
+            loading: 'lazy',
+            widths: '120, 240',
+            sizes: '120px'
+        }}
+        </button>
+    {% endif %}
+    {% endfor %}
+</div>
+
+<!-- Main Image -->
+<div class="flex-1 overflow-hidden rounded-xl bg-[#26282C]">
+    {% if current_media != blank and current_media.preview_image != blank %}
+    {% assign current_media_alt = current_media.alt | default: product.title %}
+    {{
+        current_media.preview_image
+        | image_url: width: 1200
+        | image_tag:
+        alt: current_media_alt,
+        class: 'h-full min-h-[520px] w-full object-cover',
+        loading: 'eager',
+        widths: '600, 900, 1200, 1600',
+        sizes: '(min-width: 1024px) 50vw, 100vw',
+        data-product-main-image: ''
+    }}
+    {% else %}
+    <div class="flex min-h-[520px] w-full items-center justify-center text-[#C1C1C1]">
+        {{ product.title }}
+    </div>
+    {% endif %}
+</div>
