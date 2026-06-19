@@ -19,13 +19,33 @@
         "product_details": {
           "type": "_product-details",
           "blocks": {
+            "product_breadcrumbs": {
+              "type": "_product-breadcrumbs",
+              "settings": {}
+            },
+            "product_collection": {
+              "type": "_product-collection",
+              "settings": {}
+            },
             "product_title": {
               "type": "_product-title",
               "settings": {}
-            }
+            },
+             "product_description": {
+              "type": "_product-description",
+              "settings": {}
+             },
+             "product_form": {
+              "type": "_product-form",
+              "settings": {}
+             }
           },
           "block_order": [
-            "product_title"
+            "product_breadcrumbs",
+            "product_collection",
+            "product_title",
+            "product_description",
+            "product_form"
           ],
           "settings": {}
         }

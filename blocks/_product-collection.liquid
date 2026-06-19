@@ -1,0 +1,50 @@
+{% assign current_product = closest.product | default: product %}
+{% assign breadcrumb_collection = collection | default: current_product.collections.first %}
+{% assign product_category = breadcrumb_collection.title | default: current_product.type %}
+
+
+{% if product_category != blank %}
+    <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-[#178e79]">
+    {{ product_category }}
+    </p>
+{% endif %}
+
+
+
+{% schema %}
+{
+  "name": "Product Collection",
+  "settings": [
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "Text size",
+      "options": [
+        {
+          "value": "text-2xl",
+          "label": "Small"
+        },
+        {
+          "value": "text-3xl",
+          "label": "Medium"
+        },
+        {
+          "value": "text-4xl",
+          "label": "Large"
+        },
+        {
+          "value": "text-5xl",
+          "label": "Extra large"
+        }
+      ],
+      "default": "text-4xl"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Collection",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

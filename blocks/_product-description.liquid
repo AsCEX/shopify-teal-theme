@@ -1,0 +1,44 @@
+{% assign current_product = closest.product | default: product %}
+
+<div class="mb-8 max-w-xl leading-8 text-[#C1C1C1]">
+  {{ current_product.description }}
+</div>
+
+
+{% schema %}
+{
+  "name": "Product Description",
+  "settings": [
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "Text size",
+      "options": [
+        {
+          "value": "text-2xl",
+          "label": "Small"
+        },
+        {
+          "value": "text-3xl",
+          "label": "Medium"
+        },
+        {
+          "value": "text-4xl",
+          "label": "Large"
+        },
+        {
+          "value": "text-5xl",
+          "label": "Extra large"
+        }
+      ],
+      "default": "text-4xl"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product description",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

@@ -1,37 +1,972 @@
 {% comment %}
-  This section is used in the cart template to render /cart page with an
-  overview of the items in customer's cart.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
+  Cart page section.
 {% endcomment %}
 
-<h1>{{ 'cart.title' | t }}</h1>
+{% liquid
+  assign free_shipping_threshold = section.settings.free_shipping_threshold | times: 100
+  assign recommendations_collection = collections[section.settings.recommendations_collection]
+  if recommendations_collection == blank
+    assign recommendations_collection = collections.all
+  endif
+%}
 
-<form action="{{ routes.cart_url }}" method="post">
-  <table>
-    {% for item in cart.items %}
-      <tr>
-        <td>
-          {% render 'image', image: item.image, url: item.url %}
-        </td>
-        <td>
-          <p>{{ item.product.title }}</p>
-          {{ 'cart.remove' | t | link_to: item.url_to_remove }}
-        </td>
-        <td>
-          <input type="text" name="updates[]" value="{{ item.quantity }}">
-          <input type="submit" value="{{ 'cart.update' | t }}">
-        </td>
-      </tr>
-    {% endfor %}
-  </table>
+<section class="cart-page" data-cart-page>
+  <div class="cart-page__shell container">
+    <div class="cart-page__masthead">
+      <div>
+        <h1>{{ 'cart.title' | t }}</h1>
+        <p>Review your items and proceed to secure checkout.</p>
+      </div>
 
-  <input type="submit" name="checkout" value="{{ 'cart.checkout' | t }}">
-</form>
+      <nav class="cart-page__breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">Home</a>
+        <span aria-hidden="true">&rsaquo;</span>
+        <span>Cart</span>
+      </nav>
+    </div>
+
+    {% if cart.item_count > 0 %}
+      <form action="{{ routes.cart_url }}" method="post" class="cart-page__form">
+        <div class="cart-page__layout">
+          <div class="cart-card cart-card--items">
+            <div class="cart-items" role="list">
+              {% for item in cart.items %}
+                <article class="cart-item" role="listitem">
+                  <a class="cart-item__media" href="{{ item.url }}" aria-label="{{ item.product.title | escape }}">
+                    {% if item.image %}
+                      {{
+                        item.image
+                        | image_url: width: 360
+                        | image_tag:
+                          loading: 'lazy',
+                          widths: '180, 240, 320, 360',
+                          sizes: '(max-width: 749px) 96px, 220px',
+                          alt: item.image.alt
+                      }}
+                    {% else %}
+                      <span>{{ item.product.title | slice: 0, 1 }}</span>
+                    {% endif %}
+                  </a>
+
+                  <div class="cart-item__details">
+                    <a class="cart-item__title" href="{{ item.url }}">{{ item.product.title }}</a>
+
+                    {% unless item.product.has_only_default_variant %}
+                      <p class="cart-item__variant">
+                        {% for option in item.options_with_values %}
+                          {{ option.value }}{% unless forloop.last %} / {% endunless %}
+                        {% endfor %}
+                      </p>
+                    {% endunless %}
+
+                    {% if item.selling_plan_allocation %}
+                      <p class="cart-item__variant">{{ item.selling_plan_allocation.selling_plan.name }}</p>
+                    {% endif %}
+
+                    <p class="cart-item__price-accent">{{ item.final_price | money }}</p>
+                  </div>
+
+                  <div class="cart-item__metric cart-item__metric--price">
+                    <span>Price</span>
+                    <strong>{{ item.final_price | money }}</strong>
+                    {% if item.original_price > item.final_price %}
+                      <s>{{ item.original_price | money }}</s>
+                    {% endif %}
+                  </div>
+
+                  <div class="cart-item__metric cart-item__quantity">
+                    <span>Quantity</span>
+                    <div class="cart-quantity" data-quantity-control>
+                      <button type="button" class="cart-quantity__button" data-quantity-minus aria-label="Decrease quantity for {{ item.product.title | escape }}">&minus;</button>
+                      <input
+                        class="cart-quantity__input"
+                        type="number"
+                        name="updates[]"
+                        value="{{ item.quantity }}"
+                        min="0"
+                        aria-label="Quantity for {{ item.product.title | escape }}"
+                        data-quantity-input
+                      >
+                      <button type="button" class="cart-quantity__button" data-quantity-plus aria-label="Increase quantity for {{ item.product.title | escape }}">+</button>
+                    </div>
+                  </div>
+
+                  <div class="cart-item__metric cart-item__metric--subtotal">
+                    <span>Subtotal</span>
+                    <strong>{{ item.final_line_price | money }}</strong>
+                    {% if item.original_line_price > item.final_line_price %}
+                      <s>{{ item.original_line_price | money }}</s>
+                    {% endif %}
+                  </div>
+
+                  <a class="cart-item__remove" href="{{ item.url_to_remove }}" aria-label="{{ 'cart.remove' | t }} {{ item.product.title | escape }}">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M3 6h18"></path>
+                      <path d="M8 6V4h8v2"></path>
+                      <path d="M19 6l-1 14H6L5 6"></path>
+                      <path d="M10 11v5"></path>
+                      <path d="M14 11v5"></path>
+                    </svg>
+                  </a>
+                </article>
+              {% endfor %}
+            </div>
+
+            <div class="cart-actions">
+              <label class="cart-discount">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M20 12v7a1 1 0 0 1-1 1h-7L4 12V5a1 1 0 0 1 1-1h7l8 8Z"></path>
+                  <path d="M8 8h.01"></path>
+                </svg>
+                <span class="visually-hidden">Promo code</span>
+                <input type="text" name="discount" placeholder="Enter promo code" autocomplete="off">
+                <button type="submit" name="update" value="Update cart">Apply</button>
+              </label>
+
+              <button class="cart-update" type="submit" name="update" value="{{ 'cart.update' | t }}">
+                {{ 'cart.update' | t }}
+              </button>
+            </div>
+          </div>
+
+          <aside class="cart-card cart-summary" aria-label="Order summary">
+            <h2>Order Summary</h2>
+
+            <dl class="cart-summary__totals">
+              <div>
+                <dt>Subtotal ({{ cart.item_count }} {% if cart.item_count == 1 %}item{% else %}items{% endif %})</dt>
+                <dd>{{ cart.items_subtotal_price | money }}</dd>
+              </div>
+              <div>
+                <dt>Shipping</dt>
+                <dd class="cart-summary__positive">
+                  {% if free_shipping_threshold > 0 and cart.total_price >= free_shipping_threshold %}
+                    Free
+                  {% else %}
+                    Calculated at checkout
+                  {% endif %}
+                </dd>
+              </div>
+              {% if cart.total_discount > 0 %}
+                <div>
+                  <dt>Discount</dt>
+                  <dd class="cart-summary__positive">-{{ cart.total_discount | money }}</dd>
+                </div>
+              {% endif %}
+              <div>
+                <dt>Estimated Tax</dt>
+                <dd>
+                  {% if cart.taxes_included %}
+                    Included
+                  {% else %}
+                    Calculated at checkout
+                  {% endif %}
+                </dd>
+              </div>
+            </dl>
+
+            <div class="cart-summary__total">
+              <span>Total</span>
+              <strong>{{ cart.total_price | money }}</strong>
+            </div>
+
+            <button class="cart-checkout" type="submit" name="checkout" value="{{ 'cart.checkout' | t }}">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M7 11V8a5 5 0 0 1 10 0v3"></path>
+                <rect x="5" y="11" width="14" height="10" rx="1.5"></rect>
+              </svg>
+              {{ 'cart.checkout' | t }}
+            </button>
+
+            <a class="cart-continue" href="{{ routes.all_products_collection_url }}">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+              </svg>
+              Continue Shopping
+            </a>
+
+            <div class="cart-benefits">
+              <div class="cart-benefit">
+                <span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M3 7h11v10H3z"></path>
+                    <path d="M14 10h4l3 3v4h-7z"></path>
+                    <circle cx="7" cy="18" r="1.5"></circle>
+                    <circle cx="18" cy="18" r="1.5"></circle>
+                  </svg>
+                </span>
+                <div>
+                  <strong>Free Shipping</strong>
+                  <small>On orders over {{ free_shipping_threshold | money_without_trailing_zeros }}</small>
+                </div>
+              </div>
+              <div class="cart-benefit">
+                <span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M4 8h16v11H4z"></path>
+                    <path d="M7 8V5h10v3"></path>
+                    <path d="M8 13h8"></path>
+                  </svg>
+                </span>
+                <div>
+                  <strong>Secure Checkout</strong>
+                  <small>Encrypted payment</small>
+                </div>
+              </div>
+              <div class="cart-benefit">
+                <span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M7 7h11v7"></path>
+                    <path d="m18 7-4 4"></path>
+                    <path d="M17 17H6v-7"></path>
+                    <path d="m6 17 4-4"></path>
+                  </svg>
+                </span>
+                <div>
+                  <strong>Easy Returns</strong>
+                  <small>30-day return policy</small>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </form>
+    {% else %}
+      <div class="cart-card cart-empty">
+        <h2>Your cart is empty</h2>
+        <p>Fresh gear is waiting whenever you are ready.</p>
+        <a class="cart-checkout" href="{{ routes.all_products_collection_url }}">Continue Shopping</a>
+      </div>
+    {% endif %}
+
+    <div class="my-8"></div>
+
+    {% if recommendations_collection != blank and recommendations_collection.products_count > 0 %}
+      <section class="cart-recommendations" aria-labelledby="cart-recommendations-title">
+        <h2 id="cart-recommendations-title">You May Also Like</h2>
+
+        <div class="cart-recommendations__grid">
+          {% for product in recommendations_collection.products limit: 4 %}
+            <article class="cart-recommendation">
+              <a class="cart-recommendation__media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+                {% if product.featured_image %}
+                  {{
+                    product.featured_image
+                    | image_url: width: 420
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '220, 320, 420',
+                      sizes: '(max-width: 749px) 45vw, 220px',
+                      alt: product.featured_image.alt
+                  }}
+                {% endif %}
+              </a>
+              <div class="cart-recommendation__content">
+                <a href="{{ product.url }}">{{ product.title }}</a>
+                {% if product.type != blank %}
+                  <span>{{ product.type }}</span>
+                {% endif %}
+                <strong>{{ product.price | money }}</strong>
+              </div>
+              
+              {% form 'product', product, class: 'cart-recommendation__form' %}
+                <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                <button type="submit" {% unless product.available %}disabled{% endunless %}>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <circle cx="9" cy="20" r="1"></circle>
+                    <circle cx="17" cy="20" r="1"></circle>
+                    <path d="M3 4h2l2.5 11h10L20 7H7"></path>
+                  </svg>
+                  {% if product.available %}Add to Cart{% else %}Sold Out{% endif %}
+                </button>
+              {% endform %}
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  #shopify-section-{{ section.id }} {
+    width: 100%;
+  }
+
+  #shopify-section-{{ section.id }} .cart-page {
+    width: 100%;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(23, 142, 121, 0.12), transparent 26rem),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.025), transparent 30%),
+      var(--color-background);
+    color: var(--color-text);
+  }
+
+  #shopify-section-{{ section.id }} .cart-page__shell {
+    padding-block: 32px 42px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-page__masthead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-page__masthead h1 {
+    margin: 0 0 6px;
+    color: var(--color-white);
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  #shopify-section-{{ section.id }} .cart-page__masthead p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 15px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-page__breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--color-muted);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  #shopify-section-{{ section.id }} .cart-page__breadcrumb a,
+  #shopify-section-{{ section.id }} .cart-page__breadcrumb span {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #shopify-section-{{ section.id }} .cart-page__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 0.9fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  #shopify-section-{{ section.id }} .cart-card {
+    background: linear-gradient(145deg, rgba(31, 33, 36, 0.94), rgba(20, 21, 23, 0.96));
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    box-shadow: 0 22px 20px rgba(0, 0, 0, 0.28);
+  }
+
+  #shopify-section-{{ section.id }} .cart-card--items {
+    padding: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-item {
+    display: grid;
+    grid-template-columns: 220px minmax(160px, 1.2fr) minmax(110px, 0.55fr) minmax(150px, 0.65fr) minmax(120px, 0.55fr) 34px;
+    gap: 28px;
+    align-items: center;
+    min-height: 152px;
+    padding: 0 0 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  #shopify-section-{{ section.id }} .cart-item + .cart-item {
+    padding-top: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__media {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 132px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__title {
+    display: inline-block;
+    color: var(--color-white);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__variant {
+    margin: 6px 0 0;
+    color: var(--color-muted);
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__price-accent,
+  #shopify-section-{{ section.id }} .cart-summary__positive,
+  #shopify-section-{{ section.id }} .cart-summary__total strong,
+  #shopify-section-{{ section.id }} .cart-recommendation__content strong {
+    color: var(--color-primary);
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__price-accent {
+    margin: 12px 0 0;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__metric {
+    display: grid;
+    gap: 13px;
+    color: var(--color-white);
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__metric span {
+    color: var(--color-text);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__metric strong {
+    color: var(--color-white);
+    font-size: 16px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__metric s {
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-quantity {
+    display: grid;
+    grid-template-columns: 40px 50px 40px;
+    width: 130px;
+    height: 40px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  #shopify-section-{{ section.id }} .cart-quantity__button,
+  #shopify-section-{{ section.id }} .cart-quantity__input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--color-white);
+    text-align: center;
+  }
+
+  #shopify-section-{{ section.id }} .cart-quantity__button {
+    cursor: pointer;
+    font-size: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-quantity__button:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  #shopify-section-{{ section.id }} .cart-quantity__input {
+    appearance: textfield;
+    font-weight: 700;
+  }
+
+  #shopify-section-{{ section.id }} .cart-quantity__input::-webkit-outer-spin-button,
+  #shopify-section-{{ section.id }} .cart-quantity__input::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__remove,
+  #shopify-section-{{ section.id }} .cart-recommendation__wishlist {
+    display: grid;
+    place-items: center;
+    color: var(--color-muted);
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  #shopify-section-{{ section.id }} .cart-item__remove:hover,
+  #shopify-section-{{ section.id }} .cart-recommendation__wishlist:hover {
+    color: var(--color-primary);
+  }
+
+  #shopify-section-{{ section.id }} svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #shopify-section-{{ section.id }} .cart-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    padding-top: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-discount {
+    display: grid;
+    grid-template-columns: 44px minmax(170px, 260px) 126px;
+    height: 46px;
+    overflow: hidden;
+    border: 1px solid var(--color-primary);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--color-text);
+  }
+
+  #shopify-section-{{ section.id }} .cart-discount svg {
+    align-self: center;
+    justify-self: center;
+  }
+
+  #shopify-section-{{ section.id }} .cart-discount input,
+  #shopify-section-{{ section.id }} .cart-discount button,
+  #shopify-section-{{ section.id }} .cart-update,
+  #shopify-section-{{ section.id }} .cart-checkout,
+  #shopify-section-{{ section.id }} .cart-continue,
+  #shopify-section-{{ section.id }} .cart-recommendation__form button {
+    min-height: 46px;
+    border: 0;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  #shopify-section-{{ section.id }} .cart-discount input {
+    min-width: 0;
+    background: transparent;
+    color: var(--color-white);
+    outline: 0;
+  }
+
+  #shopify-section-{{ section.id }} .cart-discount button {
+    border-left: 1px solid var(--color-primary);
+    background: transparent;
+    color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  #shopify-section-{{ section.id }} .cart-update {
+    min-width: 190px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-white);
+    cursor: pointer;
+  }
+
+  #shopify-section-{{ section.id }} .cart-summary {
+    padding: 28px 30px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-summary h2 {
+    margin: 0 0 20px;
+    color: var(--color-white);
+    font-size: 24px;
+    line-height: 1.15;
+  }
+
+  #shopify-section-{{ section.id }} .cart-summary__totals {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0 0 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  #shopify-section-{{ section.id }} .cart-summary__totals div,
+  #shopify-section-{{ section.id }} .cart-summary__total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-summary dt,
+  #shopify-section-{{ section.id }} .cart-summary dd {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 15px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-summary dd {
+    color: var(--color-white);
+    text-align: right;
+  }
+
+  #shopify-section-{{ section.id }} .cart-summary__total {
+    padding: 24px 0 20px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-summary__total span {
+    color: var(--color-white);
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  #shopify-section-{{ section.id }} .cart-summary__total strong {
+    font-size: 28px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-checkout,
+  #shopify-section-{{ section.id }} .cart-continue,
+  #shopify-section-{{ section.id }} .cart-recommendation__form button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    border-radius: 5px;
+    text-decoration: none;
+  }
+
+  #shopify-section-{{ section.id }} .cart-checkout,
+  #shopify-section-{{ section.id }} .cart-recommendation__form button {
+    background: var(--color-primary);
+    color: var(--color-white);
+    cursor: pointer;
+  }
+
+  #shopify-section-{{ section.id }} .cart-checkout:hover,
+  #shopify-section-{{ section.id }} .cart-recommendation__form button:hover {
+    background: #1aa88f;
+  }
+
+  #shopify-section-{{ section.id }} .cart-continue {
+    margin-top: 14px;
+    border: 1px solid var(--color-border);
+    color: var(--color-white);
+  }
+
+  #shopify-section-{{ section.id }} .cart-benefits {
+    display: grid;
+    gap: 0;
+    margin-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  #shopify-section-{{ section.id }} .cart-benefit {
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  #shopify-section-{{ section.id }} .cart-benefit > span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--color-primary);
+    border-radius: 50%;
+    color: var(--color-primary);
+  }
+
+  #shopify-section-{{ section.id }} .cart-benefit strong,
+  #shopify-section-{{ section.id }} .cart-benefit small {
+    display: block;
+    line-height: 1.3;
+  }
+
+  #shopify-section-{{ section.id }} .cart-benefit strong {
+    color: var(--color-white);
+    font-size: 13px;
+    text-transform: uppercase;
+  }
+
+  #shopify-section-{{ section.id }} .cart-benefit small {
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendations {
+    margin-top: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendations h2 {
+    margin: 0 0 10px;
+    color: var(--color-text);
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendations__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation {
+    position: relative;
+    display: grid;
+    grid-template-columns: 45% 1fr;
+    align-items: start;
+    min-height: 120px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: linear-gradient(145deg, rgba(34, 36, 39, 0.95), rgba(21, 22, 24, 0.95));
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__media {
+    display: block;
+    height: 100%;
+    min-height: 132px;
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__content {
+    min-width: 0;
+    padding: 22px 18px 52px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__content a,
+  #shopify-section-{{ section.id }} .cart-recommendation__content span,
+  #shopify-section-{{ section.id }} .cart-recommendation__content strong {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__content a {
+    color: var(--color-white);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__content span {
+    margin-top: 4px;
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__content strong {
+    margin-top: 9px;
+    font-size: 16px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__wishlist {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__form {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    width: min(150px, calc(55% - 28px));
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__form button {
+    min-height: 32px;
+    font-size: 11px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__form button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  #shopify-section-{{ section.id }} .cart-recommendation__form svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-empty {
+    max-width: 680px;
+    padding: 48px;
+  }
+
+  #shopify-section-{{ section.id }} .cart-empty h2 {
+    margin: 0 0 8px;
+    color: var(--color-white);
+  }
+
+  #shopify-section-{{ section.id }} .cart-empty p {
+    margin: 0 0 24px;
+    color: var(--color-muted);
+  }
+
+  #shopify-section-{{ section.id }} .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 1300px) {
+    #shopify-section-{{ section.id }} .cart-page__layout {
+      grid-template-columns: 1fr;
+    }
+
+    #shopify-section-{{ section.id }} .cart-summary {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    #shopify-section-{{ section.id }} .cart-item {
+      grid-template-columns: 160px minmax(160px, 1fr) minmax(140px, auto) 34px;
+      gap: 18px;
+    }
+
+    #shopify-section-{{ section.id }} .cart-item__metric--price,
+    #shopify-section-{{ section.id }} .cart-item__metric--subtotal {
+      display: none;
+    }
+
+    #shopify-section-{{ section.id }} .cart-recommendations__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .cart-page__shell {
+      padding-block: 24px 34px;
+    }
+
+    #shopify-section-{{ section.id }} .cart-page__masthead,
+    #shopify-section-{{ section.id }} .cart-actions {
+      display: grid;
+    }
+
+    #shopify-section-{{ section.id }} .cart-page__breadcrumb {
+      justify-content: flex-start;
+    }
+
+    #shopify-section-{{ section.id }} .cart-card--items,
+    #shopify-section-{{ section.id }} .cart-summary {
+      padding: 16px;
+    }
+
+    #shopify-section-{{ section.id }} .cart-item {
+      grid-template-columns: 96px minmax(0, 1fr) 34px;
+      min-height: 0;
+      gap: 14px;
+    }
+
+    #shopify-section-{{ section.id }} .cart-item__media {
+      height: 106px;
+    }
+
+    #shopify-section-{{ section.id }} .cart-item__details {
+      min-width: 0;
+    }
+
+    #shopify-section-{{ section.id }} .cart-item__title {
+      font-size: 16px;
+    }
+
+    #shopify-section-{{ section.id }} .cart-item__quantity {
+      grid-column: 2;
+      margin-top: 12px;
+    }
+
+    #shopify-section-{{ section.id }} .cart-item__remove {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: start;
+    }
+
+    #shopify-section-{{ section.id }} .cart-discount {
+      grid-template-columns: 42px minmax(0, 1fr) 94px;
+      width: 100%;
+    }
+
+    #shopify-section-{{ section.id }} .cart-update {
+      width: 100%;
+    }
+
+    #shopify-section-{{ section.id }} .cart-summary__total strong {
+      font-size: 24px;
+    }
+
+    #shopify-section-{{ section.id }} .cart-recommendations__grid {
+      grid-template-columns: 1fr;
+    }
+
+    #shopify-section-{{ section.id }} .cart-recommendation {
+      grid-template-columns: 42% 1fr;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const section = document.getElementById('shopify-section-{{ section.id }}');
+    if (!section) return;
+
+    section.querySelectorAll('[data-quantity-control]').forEach((control) => {
+      const input = control.querySelector('[data-quantity-input]');
+      const minus = control.querySelector('[data-quantity-minus]');
+      const plus = control.querySelector('[data-quantity-plus]');
+
+      if (!input || !minus || !plus) return;
+
+      minus.addEventListener('click', () => {
+        const currentValue = Number.parseInt(input.value, 10) || 0;
+        input.value = Math.max(0, currentValue - 1);
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+
+      plus.addEventListener('click', () => {
+        const currentValue = Number.parseInt(input.value, 10) || 0;
+        input.value = currentValue + 1;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+  })();
+</script>
 
 {% schema %}
 {
   "name": "t:general.cart",
-  "settings": []
+  "settings": [
+    {
+      "type": "collection",
+      "id": "recommendations_collection",
+      "label": "Recommended products collection"
+    },
+    {
+      "type": "range",
+      "id": "free_shipping_threshold",
+      "label": "Free shipping threshold",
+      "min": 0,
+      "max": 500,
+      "step": 10,
+      "default": 100
+    }
+  ]
 }
 {% endschema %}
