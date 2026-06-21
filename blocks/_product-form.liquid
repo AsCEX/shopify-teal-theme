@@ -18,7 +18,8 @@
         {% if option_name_downcase contains 'color' or option_name_downcase contains 'colour' %}
           <div class="flex items-center gap-3">
             {% for value in option.values %}
-              {% assign swatch_color = value | split: ' ' | last | downcase %}
+              {% assign swatch_color_default = value | split: ' ' | last | downcase %}
+              {% assign swatch_color = value.swatch.color | default: swatch_color_default %}
               {% assign input_id = product_form_id | append: '-' | append: option.position | append: '-' | append: forloop.index %}
               <span class="inline-flex">
                 <input

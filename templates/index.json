@@ -122,7 +122,7 @@
         "heading": "Upgrade Your Everyday Style",
         "text": "<p>Discover premium products designed for comfort, quality, and modern living.</p>",
         "primary_button_label": "Shop Now",
-        "primary_button_link": "",
+        "primary_button_link": "shopify://collections",
         "secondary_button_label": "Learn More",
         "secondary_button_link": ""
       }

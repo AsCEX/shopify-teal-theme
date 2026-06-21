@@ -1,0 +1,965 @@
+{% liquid
+  assign heading = section.settings.heading | default: page.title | default: 'Contact Us'
+%}
+
+<section class="contact-page">
+  <div class="contact-page__shell container">
+    <div class="contact-page__masthead">
+      <div>
+        <h1>{{ heading }}</h1>
+        <p>{{ section.settings.subheading }}</p>
+      </div>
+
+      <nav class="contact-page__breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">Home</a>
+        <span aria-hidden="true">&rsaquo;</span>
+        <span>Contact</span>
+      </nav>
+    </div>
+
+    <div class="contact-page__grid">
+      <div class="contact-page__main">
+        <div class="contact-card contact-form-card">
+          <h2>Send us a message</h2>
+          <p>Fill out the form below and our team will get back to you.</p>
+
+          {% form 'contact', class: 'contact-form' %}
+            {% if form.posted_successfully? %}
+              <div class="contact-form__notice contact-form__notice--success" tabindex="-1">
+                Thanks for reaching out. We will get back to you soon.
+              </div>
+            {% endif %}
+
+            {% if form.errors %}
+              <div class="contact-form__notice contact-form__notice--error" tabindex="-1">
+                {{ form.errors | default_errors }}
+              </div>
+            {% endif %}
+
+            <div class="contact-form__row">
+              <label>
+                <span>Full Name <sup>*</sup></span>
+                <input
+                  type="text"
+                  name="contact[name]"
+                  value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+                  placeholder="Enter your full name"
+                  autocomplete="name"
+                  required
+                >
+              </label>
+
+              <label>
+                <span>Email Address <sup>*</sup></span>
+                <input
+                  type="email"
+                  name="contact[email]"
+                  value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+                  placeholder="Enter your email address"
+                  autocomplete="email"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  required
+                >
+              </label>
+            </div>
+
+            <div class="contact-form__row">
+              <label>
+                <span>Subject <sup>*</sup></span>
+                <input
+                  type="text"
+                  name="contact[subject]"
+                  value="{{ form.subject }}"
+                  placeholder="What is this regarding?"
+                  required
+                >
+              </label>
+
+              <label>
+                <span>Phone Number</span>
+                <input
+                  type="tel"
+                  name="contact[phone]"
+                  value="{{ form.phone }}"
+                  placeholder="(555) 123-4567"
+                  autocomplete="tel"
+                >
+              </label>
+            </div>
+
+            <label>
+              <span>Message <sup>*</sup></span>
+              <textarea
+                name="contact[body]"
+                placeholder="How can we help you?"
+                rows="6"
+                required
+              >{{ form.body }}</textarea>
+            </label>
+
+            <button class="contact-form__submit" type="submit">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m22 2-7 20-4-9-9-4Z"></path>
+                <path d="M22 2 11 13"></path>
+              </svg>
+              Send Message
+            </button>
+
+            <p class="contact-form__privacy">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              </svg>
+              Your information is safe with us. We'll never share your details.
+            </p>
+          {% endform %}
+        </div>
+
+        <div class="contact-card contact-help">
+          <h2>Other Ways to Get Help</h2>
+
+          <div class="contact-help__grid">
+            <a class="contact-help__item" href="{{ section.settings.live_chat_url }}">
+              <span class="contact-icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1.6-4.2A8 8 0 1 1 21 12Z"></path>
+                </svg>
+              </span>
+              <strong>Live Chat</strong>
+              <small>Chat with our support team in real-time.</small>
+              <em>Start Chat <span aria-hidden="true">&rarr;</span></em>
+            </a>
+
+            <a class="contact-help__item" href="{{ section.settings.help_center_url }}">
+              <span class="contact-icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22Z"></path>
+                  <path d="M4 5.5A3.5 3.5 0 0 1 7.5 9H20"></path>
+                </svg>
+              </span>
+              <strong>Help Center</strong>
+              <small>Browse articles and find answers fast.</small>
+              <em>Visit Help Center <span aria-hidden="true">&rarr;</span></em>
+            </a>
+
+            <a class="contact-help__item" href="{{ section.settings.order_support_url }}">
+              <span class="contact-icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+                  <path d="M8 7V5a4 4 0 0 1 8 0v2"></path>
+                  <path d="M9 13h6"></path>
+                  <path d="M12 10v6"></path>
+                </svg>
+              </span>
+              <strong>Order Support</strong>
+              <small>Get help with orders, returns, and shipping.</small>
+              <em>Track an Order <span aria-hidden="true">&rarr;</span></em>
+            </a>
+
+            <a class="contact-help__item" href="{{ section.settings.faq_url }}">
+              <span class="contact-icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M21 8v8a2 2 0 0 1-1.1 1.8L12 22l-7.9-4.2A2 2 0 0 1 3 16V8a2 2 0 0 1 1.1-1.8L12 2l7.9 4.2A2 2 0 0 1 21 8Z"></path>
+                  <path d="M9.5 9a2.6 2.6 0 0 1 5 1c0 2-2.5 2-2.5 4"></path>
+                  <path d="M12 17h.01"></path>
+                </svg>
+              </span>
+              <strong>FAQs</strong>
+              <small>Find quick answers to common questions.</small>
+              <em>View FAQs <span aria-hidden="true">&rarr;</span></em>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="contact-page__side">
+        <div class="contact-card contact-info">
+          <h2>Contact Information</h2>
+
+          <div class="contact-info__list">
+            <div class="contact-info__item">
+              <span class="contact-icon contact-icon--large">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                  <circle cx="12" cy="10" r="2.5"></circle>
+                </svg>
+              </span>
+              <div>
+                <strong>Store Address</strong>
+                <p>{{ section.settings.address }}</p>
+              </div>
+            </div>
+
+            <div class="contact-info__item">
+              <span class="contact-icon contact-icon--large">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                  <path d="m3 7 9 6 9-6"></path>
+                </svg>
+              </span>
+              <div>
+                <strong>Email Us</strong>
+                <p><a href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a></p>
+              </div>
+            </div>
+
+            <div class="contact-info__item">
+              <span class="contact-icon contact-icon--large">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"></path>
+                </svg>
+              </span>
+              <div>
+                <strong>Phone Number</strong>
+                <p><a href="tel:{{ section.settings.phone | remove: ' ' }}">{{ section.settings.phone }}</a></p>
+              </div>
+            </div>
+
+            <div class="contact-info__item">
+              <span class="contact-icon contact-icon--large">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 7v5l3 2"></path>
+                </svg>
+              </span>
+              <div>
+                <strong>Business Hours</strong>
+                <p>{{ section.settings.hours | newline_to_br }}</p>
+              </div>
+            </div>
+
+            <div class="contact-info__item">
+              <span class="contact-icon contact-icon--large">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M18 10a6 6 0 0 0-12 0v4a3 3 0 0 0 3 3h1"></path>
+                  <path d="M18 10v7a3 3 0 0 1-3 3h-2"></path>
+                  <path d="M6 14H4v-4h2m12 4h2v-4h-2"></path>
+                </svg>
+              </span>
+              <div>
+                <strong>Customer Support</strong>
+                <p>{{ section.settings.support_text }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-card contact-map-card">
+          <h2>Find Us</h2>
+
+          <div class="contact-map" aria-label="Map showing store location">
+            <span class="contact-map__road contact-map__road--one"></span>
+            <span class="contact-map__road contact-map__road--two"></span>
+            <span class="contact-map__road contact-map__road--three"></span>
+            <span class="contact-map__road contact-map__road--four"></span>
+            <span class="contact-map__label contact-map__label--one">NW Everett St</span>
+            <span class="contact-map__label contact-map__label--two">NW Burnside St</span>
+            <span class="contact-map__label contact-map__label--three">SW Broadway</span>
+            <span class="contact-map__pin">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+              </svg>
+            </span>
+            <div class="contact-map__popup">
+              <strong>{{ section.settings.map_title }}</strong>
+              <span>{{ section.settings.map_address }}</span>
+            </div>
+            <div class="contact-map__zoom" aria-hidden="true">
+              <span>+</span>
+              <span>&minus;</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  #shopify-section-{{ section.id }} {
+    width: 100%;
+  }
+
+  #shopify-section-{{ section.id }} .contact-page {
+    width: 100%;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 18% 0%, rgba(23, 142, 121, 0.12), transparent 30rem),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.025), transparent 34%),
+      var(--color-background);
+    color: var(--color-text);
+  }
+
+  #shopify-section-{{ section.id }} .contact-page__shell {
+    padding-block: 34px 42px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-page__masthead {
+    display: flex;
+    justify-content: space-between;
+    gap: 28px;
+    margin-bottom: 24px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-page__masthead h1 {
+    margin: 0 0 10px;
+    color: var(--color-white);
+    font-size: clamp(40px, 4.7vw, 70px);
+    line-height: 0.95;
+    letter-spacing: 0;
+  }
+
+  #shopify-section-{{ section.id }} .contact-page__masthead p {
+    max-width: 880px;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  #shopify-section-{{ section.id }} .contact-page__breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 34px;
+    color: var(--color-muted);
+    font-size: 16px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  #shopify-section-{{ section.id }} .contact-page__breadcrumb a {
+    color: var(--color-text);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  #shopify-section-{{ section.id }} .contact-page__breadcrumb a:hover {
+    color: var(--color-primary);
+  }
+
+  #shopify-section-{{ section.id }} .contact-page__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(420px, 1fr);
+    gap: 30px;
+    align-items: start;
+  }
+
+  #shopify-section-{{ section.id }} .contact-page__main,
+  #shopify-section-{{ section.id }} .contact-page__side {
+    display: grid;
+    gap: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-card {
+    background: linear-gradient(145deg, rgba(31, 33, 36, 0.94), rgba(20, 21, 23, 0.96));
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+  }
+
+  #shopify-section-{{ section.id }} .contact-card h2 {
+    margin: 0;
+    color: var(--color-white);
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  #shopify-section-{{ section.id }} .contact-card p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  #shopify-section-{{ section.id }} .contact-form-card {
+    padding: clamp(24px, 3vw, 40px);
+  }
+
+  #shopify-section-{{ section.id }} .contact-form-card > p {
+    margin-top: 12px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  #shopify-section-{{ section.id }} .contact-form {
+    display: grid;
+    gap: 24px;
+    margin-top: 26px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-form__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-form label {
+    display: grid;
+    gap: 9px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-form label > span {
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  #shopify-section-{{ section.id }} .contact-form sup {
+    color: #f05d52;
+    font-size: 16px;
+    line-height: 0;
+  }
+
+  #shopify-section-{{ section.id }} .contact-form input,
+  #shopify-section-{{ section.id }} .contact-form textarea {
+    width: 100%;
+    min-height: 58px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 7px;
+    background: rgba(10, 11, 13, 0.34);
+    color: var(--color-white);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    outline: 0;
+    padding: 0 22px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  #shopify-section-{{ section.id }} .contact-form textarea {
+    min-height: 144px;
+    padding-block: 18px;
+    resize: vertical;
+  }
+
+  #shopify-section-{{ section.id }} .contact-form input::placeholder,
+  #shopify-section-{{ section.id }} .contact-form textarea::placeholder {
+    color: rgba(193, 193, 193, 0.62);
+  }
+
+  #shopify-section-{{ section.id }} .contact-form input:focus,
+  #shopify-section-{{ section.id }} .contact-form textarea:focus {
+    border-color: rgba(23, 142, 121, 0.78);
+    background: rgba(10, 11, 13, 0.48);
+    box-shadow: 0 0 0 3px rgba(23, 142, 121, 0.14);
+  }
+
+  #shopify-section-{{ section.id }} .contact-form__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 58px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--color-primary);
+    color: var(--color-white);
+    cursor: pointer;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  #shopify-section-{{ section.id }} .contact-form__submit:hover {
+    background: #1aa88f;
+    transform: translateY(-1px);
+  }
+
+  #shopify-section-{{ section.id }} .contact-form__privacy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--color-muted);
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  #shopify-section-{{ section.id }} .contact-form__notice {
+    border-radius: 7px;
+    padding: 14px 16px;
+    font-weight: 800;
+  }
+
+  #shopify-section-{{ section.id }} .contact-form__notice--success {
+    border: 1px solid rgba(23, 142, 121, 0.5);
+    background: rgba(23, 142, 121, 0.12);
+    color: var(--color-primary);
+  }
+
+  #shopify-section-{{ section.id }} .contact-form__notice--error {
+    border: 1px solid rgba(240, 93, 82, 0.45);
+    background: rgba(240, 93, 82, 0.1);
+    color: #ff9b94;
+  }
+
+  #shopify-section-{{ section.id }} .contact-info,
+  #shopify-section-{{ section.id }} .contact-map-card {
+    padding: clamp(24px, 2.6vw, 38px);
+  }
+
+  #shopify-section-{{ section.id }} .contact-info__list {
+    display: grid;
+    gap: 24px;
+    margin-top: 26px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-info__item {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+
+  #shopify-section-{{ section.id }} .contact-info__item strong,
+  #shopify-section-{{ section.id }} .contact-help__item strong {
+    display: block;
+    color: var(--color-white);
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  #shopify-section-{{ section.id }} .contact-info__item p,
+  #shopify-section-{{ section.id }} .contact-info__item a {
+    margin-top: 5px;
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  #shopify-section-{{ section.id }} svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #shopify-section-{{ section.id }} .contact-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 42px;
+    border: 1px solid rgba(23, 142, 121, 0.5);
+    border-radius: 10px;
+    color: var(--color-text);
+    background: rgba(23, 142, 121, 0.07);
+  }
+
+  #shopify-section-{{ section.id }} .contact-icon--large {
+    width: 64px;
+    height: 64px;
+    border-width: 2px;
+    border-radius: 50%;
+    color: var(--color-primary);
+  }
+
+  #shopify-section-{{ section.id }} .contact-help {
+    padding: 24px 28px 28px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-help__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 20px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-help__item {
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    grid-template-areas:
+      "icon title"
+      "icon text"
+      "icon link";
+    align-content: start;
+    min-height: 118px;
+    padding-inline: 22px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #shopify-section-{{ section.id }} .contact-help__item:first-child {
+    padding-left: 0;
+  }
+
+  #shopify-section-{{ section.id }} .contact-help__item:last-child {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  #shopify-section-{{ section.id }} .contact-help__item .contact-icon {
+    grid-area: icon;
+  }
+
+  #shopify-section-{{ section.id }} .contact-help__item strong {
+    grid-area: title;
+  }
+
+  #shopify-section-{{ section.id }} .contact-help__item small {
+    grid-area: text;
+    margin-top: 7px;
+    color: var(--color-muted);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+
+  #shopify-section-{{ section.id }} .contact-help__item em {
+    grid-area: link;
+    margin-top: 13px;
+    color: var(--color-primary);
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  #shopify-section-{{ section.id }} .contact-help__item:hover em {
+    color: #1aa88f;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map-card h2 {
+    margin-bottom: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map {
+    position: relative;
+    min-height: 318px;
+    overflow: hidden;
+    border-radius: 7px;
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(0deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 64px 64px,
+      radial-gradient(circle at 60% 44%, rgba(23, 142, 121, 0.16), transparent 16rem),
+      #202328;
+    filter: saturate(0.88);
+  }
+
+  #shopify-section-{{ section.id }} .contact-map::before,
+  #shopify-section-{{ section.id }} .contact-map::after {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    background:
+      linear-gradient(18deg, transparent 46%, rgba(255, 255, 255, 0.09) 47%, rgba(255, 255, 255, 0.09) 48%, transparent 49%),
+      linear-gradient(112deg, transparent 51%, rgba(255, 255, 255, 0.075) 52%, rgba(255, 255, 255, 0.075) 53%, transparent 54%);
+    opacity: 0.75;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map::after {
+    transform: rotate(18deg);
+    opacity: 0.45;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__road {
+    position: absolute;
+    z-index: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.018);
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__road--one {
+    top: 62px;
+    left: -30px;
+    width: 84%;
+    transform: rotate(-5deg);
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__road--two {
+    top: 150px;
+    right: -38px;
+    width: 78%;
+    transform: rotate(6deg);
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__road--three {
+    top: 34px;
+    left: 45%;
+    width: 56%;
+    transform: rotate(92deg);
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__road--four {
+    bottom: 44px;
+    left: -18px;
+    width: 92%;
+    transform: rotate(3deg);
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__label {
+    position: absolute;
+    z-index: 2;
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 12px;
+    font-weight: 800;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__label--one {
+    top: 48px;
+    left: 16%;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__label--two {
+    top: 123px;
+    left: 29%;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__label--three {
+    top: 86px;
+    right: 16%;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__pin {
+    position: absolute;
+    z-index: 4;
+    top: 116px;
+    left: 51%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    color: var(--color-primary);
+    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.42));
+    transform: translateX(-50%);
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__pin svg {
+    width: 64px;
+    height: 64px;
+    fill: var(--color-primary);
+    stroke: none;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__popup {
+    position: absolute;
+    z-index: 4;
+    right: 34%;
+    bottom: 28px;
+    width: 208px;
+    border-radius: 5px;
+    background: rgba(12, 13, 15, 0.86);
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.35);
+    padding: 14px 16px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__popup strong,
+  #shopify-section-{{ section.id }} .contact-map__popup span {
+    display: block;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__popup strong {
+    color: var(--color-white);
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__popup span {
+    margin-top: 6px;
+    color: var(--color-text);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__zoom {
+    position: absolute;
+    right: 22px;
+    bottom: 18px;
+    z-index: 4;
+    display: grid;
+    gap: 8px;
+  }
+
+  #shopify-section-{{ section.id }} .contact-map__zoom span {
+    display: grid;
+    place-items: center;
+    width: 35px;
+    height: 35px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 7px;
+    background: rgba(8, 9, 10, 0.68);
+    color: var(--color-white);
+    font-size: 20px;
+    font-weight: 900;
+  }
+
+  @media (max-width: 1240px) {
+    #shopify-section-{{ section.id }} .contact-page__grid {
+      grid-template-columns: 1fr;
+    }
+
+    #shopify-section-{{ section.id }} .contact-help__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 0;
+    }
+
+    #shopify-section-{{ section.id }} .contact-help__item:nth-child(2) {
+      border-right: 0;
+      padding-right: 0;
+    }
+
+    #shopify-section-{{ section.id }} .contact-help__item:nth-child(3) {
+      padding-left: 0;
+    }
+  }
+
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .contact-page__shell {
+      padding-block: 26px 34px;
+    }
+
+    #shopify-section-{{ section.id }} .contact-page__masthead,
+    #shopify-section-{{ section.id }} .contact-form__row {
+      display: grid;
+    }
+
+    #shopify-section-{{ section.id }} .contact-page__breadcrumb {
+      padding-top: 0;
+    }
+
+    #shopify-section-{{ section.id }} .contact-form-card,
+    #shopify-section-{{ section.id }} .contact-info,
+    #shopify-section-{{ section.id }} .contact-map-card,
+    #shopify-section-{{ section.id }} .contact-help {
+      padding: 20px;
+    }
+
+    #shopify-section-{{ section.id }} .contact-help__grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    #shopify-section-{{ section.id }} .contact-help__item,
+    #shopify-section-{{ section.id }} .contact-help__item:first-child,
+    #shopify-section-{{ section.id }} .contact-help__item:last-child,
+    #shopify-section-{{ section.id }} .contact-help__item:nth-child(2),
+    #shopify-section-{{ section.id }} .contact-help__item:nth-child(3) {
+      padding: 0 0 18px;
+      border-right: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #shopify-section-{{ section.id }} .contact-help__item:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    #shopify-section-{{ section.id }} .contact-info__item {
+      grid-template-columns: 58px 1fr;
+      gap: 15px;
+    }
+
+    #shopify-section-{{ section.id }} .contact-icon--large {
+      width: 52px;
+      height: 52px;
+    }
+
+    #shopify-section-{{ section.id }} .contact-map {
+      min-height: 270px;
+    }
+
+    #shopify-section-{{ section.id }} .contact-map__popup {
+      right: 70px;
+      bottom: 22px;
+      width: 180px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Contact Page",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Contact Us"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "We're here to help. Reach out to our team and we'll get back to you as soon as possible."
+    },
+    {
+      "type": "textarea",
+      "id": "address",
+      "label": "Store address",
+      "default": "123 Northwind Way, Portland, OR 97201, USA"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email",
+      "default": "hello@northwind.com"
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone number",
+      "default": "+1 (503) 555-0198"
+    },
+    {
+      "type": "textarea",
+      "id": "hours",
+      "label": "Business hours",
+      "default": "Mon - Fri: 9:00 AM - 6:00 PM (PST)\nSat - Sun: 10:00 AM - 4:00 PM (PST)"
+    },
+    {
+      "type": "text",
+      "id": "support_text",
+      "label": "Support text",
+      "default": "We typically respond within 24 hours"
+    },
+    {
+      "type": "text",
+      "id": "map_title",
+      "label": "Map title",
+      "default": "Northwind HQ"
+    },
+    {
+      "type": "textarea",
+      "id": "map_address",
+      "label": "Map address",
+      "default": "123 Northwind Way,\nPortland, OR 97201"
+    },
+    {
+      "type": "url",
+      "id": "live_chat_url",
+      "label": "Live chat URL"
+    },
+    {
+      "type": "url",
+      "id": "help_center_url",
+      "label": "Help center URL"
+    },
+    {
+      "type": "url",
+      "id": "order_support_url",
+      "label": "Order support URL"
+    },
+    {
+      "type": "url",
+      "id": "faq_url",
+      "label": "FAQ URL"
+    }
+  ]
+}
+{% endschema %}

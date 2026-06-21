@@ -1,0 +1,45 @@
+
+<div class="flex w-full py-8 {{ block.settings.layout_direction }} gap-4" 
+  style="
+    {% if block.settings.background_color != blank %} background-color: {{ block.settings.background_color }}; {% endif %}
+  ">
+    {% content_for 'blocks' %}
+</div>
+
+{% schema %}
+{
+  "name": "Container",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "@theme"
+    }
+  ],
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+    },
+    
+    {
+      "type": "select",
+      "id": "layout_direction",
+      "label": "Layout direction",
+      "options": [
+        {
+          "value": "flex-col",
+          "label": "Vertical"
+        },
+        {
+          "value": "flex-row",
+          "label": "Horizontal"
+        }
+      ],
+      "default": "flex-col"
+    }
+  ]
+}
+{% endschema %}

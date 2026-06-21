@@ -1,35 +1,346 @@
 {% comment %}
-  This section is used in the blog template to render the blog page listing all
-  articles within a blog.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/blog
+  Blog archive page.
 {% endcomment %}
 
-<h1>{{ blog.title }}</h1>
+{% liquid
+  assign articles_per_page = section.settings.articles_per_page
+  assign hero_image = blank
 
-{% paginate blog.articles by 5 %}
-  {% for article in blog.articles %}
-    <div>
-      {% if article.image %}
-        {{ article.image | image_url: width: 1000 | image_tag }}
-      {% endif %}
-      <h2>
-        {{ article.title | link_to: article.url }}
-      </h2>
-      {% assign date = article.published_at | time_tag: format: 'date' %}
-      <p>{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
-      <p>{{ article.excerpt }}</p>
+  if section.settings.hero_image != blank
+    assign hero_image = section.settings.hero_image | image_url: width: 2400
+  elsif blog.articles.first.image != blank
+    assign hero_image = blog.articles.first.image | image_url: width: 2400
+  endif
+
+  assign active_category = 'All Articles'
+  if current_tags != blank
+    assign active_category = current_tags.first
+  endif
+%}
+
+<section class="relative overflow-hidden bg-[#111719] text-[#C1C1C1]">
+  <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_8%,rgba(23,142,121,0.16),transparent_28%)]"></div>
+
+  <div
+    class="relative isolate min-h-[190px] overflow-hidden border-y border-white/10 pb-8"
+    style="{% if hero_image != blank %}background-image: linear-gradient(90deg, rgba(12, 17, 19, 0.98) 0%, rgba(12, 17, 19, 0.86) 38%, rgba(12, 17, 19, 0.58) 68%, rgba(12, 17, 19, 0.92) 100%), url('{{ hero_image }}'); background-size: cover; background-position: center;{% else %}background-image: linear-gradient(135deg, #101416, #24282b);{% endif %}"
+  >
+    <div class="pointer-events-none absolute -right-[8%] bottom-8 left-[52%] -z-[1] h-24 rotate-[-7deg] rounded-t-[55%] border-t-2 border-[#178e79]/75"></div>
+    <div class="pointer-events-none absolute inset-0 -z-[1] opacity-20" style="background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 64px 64px;"></div>
+
+    <div class="mx-auto w-full max-w-[1640px] px-3 md:px-4">
+      <nav class="flex items-center gap-3 pt-[22px] text-[13px] font-bold" aria-label="Breadcrumb">
+        <a class="text-[#20b89f] transition hover:text-white" href="{{ routes.root_url }}">Home</a>
+        <span class="text-[#C1C1C1]/70" aria-hidden="true">&rsaquo;</span>
+        <span class="text-[#C1C1C1]/70">{{ section.settings.breadcrumb_label | default: blog.title }}</span>
+      </nav>
+
+      <div class="mt-[18px] max-w-[640px]">
+        <h1 class="m-0 text-[34px] font-extrabold leading-none text-white sm:text-5xl">
+          {{ section.settings.heading | default: blog.title }}
+        </h1>
+        {% if section.settings.subheading != blank %}
+          <p class="mt-3 max-w-[520px] text-[15px] font-semibold leading-6 text-[#C1C1C1]/85">
+            {{ section.settings.subheading }}
+          </p>
+        {% endif %}
+      </div>
     </div>
-  {% endfor %}
+  </div>
 
-  {%- if paginate.pages > 1 -%}
-    {{- paginate | default_pagination -}}
-  {%- endif -%}
-{% endpaginate %}
+  <div class="relative mx-auto grid w-full max-w-[1640px] gap-6 px-3 py-[22px] pb-12 md:px-4 xl:grid-cols-[1fr_400px]">
+    <div class="min-w-0">
+      <div class="mb-5 flex flex-col items-stretch gap-4 md:flex-row md:items-center md:justify-between">
+        <div class="flex items-center gap-2.5 overflow-x-auto pb-1" aria-label="Article categories">
+          <a
+            class="inline-flex min-h-9 flex-none items-center rounded-md border px-[18px] text-[13px] font-extrabold transition {% if current_tags == blank %}border-[#178e79]/95 bg-[#178e79] text-white{% else %}border-white/10 bg-[#15191b]/80 text-[#C1C1C1] hover:border-[#178e79]/70 hover:text-white{% endif %}"
+            href="{{ blog.url }}"
+          >
+            All Articles
+          </a>
+          {% for tag in blog.all_tags limit: 5 %}
+            <a
+              class="inline-flex min-h-9 flex-none items-center rounded-md border px-[18px] text-[13px] font-extrabold transition {% if current_tags contains tag %}border-[#178e79]/95 bg-[#178e79] text-white{% else %}border-white/10 bg-[#15191b]/80 text-[#C1C1C1] hover:border-[#178e79]/70 hover:text-white{% endif %}"
+              href="{{ blog.url }}/tagged/{{ tag | handle }}"
+            >
+              {{ tag }}
+            </a>
+          {% endfor %}
+        </div>
+
+        <div class="flex items-center justify-between gap-2.5 md:justify-start">
+          <label class="text-[13px] font-bold text-[#C1C1C1]/85" for="BlogSort-{{ section.id }}">Sort by:</label>
+          <select
+            id="BlogSort-{{ section.id }}"
+            class="h-[42px] min-w-0 flex-1 rounded-md border border-white/10 bg-[#15191b] px-3.5 text-[13px] font-bold text-[#C1C1C1] md:min-w-[170px] md:flex-none"
+            aria-label="Sort articles"
+          >
+            <option selected>Latest</option>
+            <option>Oldest</option>
+          </select>
+        </div>
+      </div>
+
+      {% paginate blog.articles by articles_per_page %}
+        {% if blog.articles.size > 0 %}
+          <div class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            {% for article in blog.articles %}
+              {% liquid
+                assign article_tag = article.tags.first | default: active_category
+                assign words = article.content | strip_html | split: ' ' | size
+                assign read_minutes = words | divided_by: 200 | at_least: 1
+                assign article_excerpt = article.excerpt_or_content | strip_html | truncatewords: 18
+              %}
+
+              <article class="group overflow-hidden rounded-md border border-white/10 bg-[#15191b] shadow-[0_14px_32px_rgba(0,0,0,0.26)] transition hover:-translate-y-1 hover:border-[#178e79]/70 hover:shadow-[0_20px_44px_rgba(0,0,0,0.36)]">
+                <a class="relative block aspect-[1.5] overflow-hidden bg-[#26282C]" href="{{ article.url }}" aria-label="Read {{ article.title | escape }}">
+                  {% if article.image %}
+                    {{
+                      article.image
+                      | image_url: width: 900
+                      | image_tag:
+                        loading: 'lazy',
+                        alt: article.image.alt | default: article.title,
+                        class: 'h-full w-full object-cover transition duration-500 group-hover:scale-105'
+                    }}
+                  {% else %}
+                    {{ 'lifestyle-1' | placeholder_svg_tag: 'h-full w-full object-cover opacity-35' }}
+                  {% endif %}
+                  <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,23,25,0.05),rgba(17,23,25,0.14)_45%,rgba(17,23,25,0.88))]"></div>
+                  {% if article_tag != blank %}
+                    <span class="absolute left-4 top-4 inline-flex min-h-[23px] items-center rounded bg-[#178e79] px-3 text-[10px] font-black uppercase tracking-[0.04em] text-white">
+                      {{ article_tag }}
+                    </span>
+                  {% endif %}
+                </a>
+
+                <div class="p-[18px] pt-4">
+                  <h2 class="m-0 text-xl font-extrabold leading-tight text-white">
+                    <a class="transition hover:text-[#20b89f]" href="{{ article.url }}">{{ article.title }}</a>
+                  </h2>
+                  {% if article_excerpt != blank %}
+                    <p class="mt-2 min-h-[42px] text-[13px] font-semibold leading-5 text-[#C1C1C1]/82">{{ article_excerpt }}</p>
+                  {% endif %}
+
+                  <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] font-bold text-[#C1C1C1]/70">
+                    <span class="inline-flex items-center gap-1.5">
+                      <svg class="h-4 w-4 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" /></svg>
+                      By {{ article.author }}
+                    </span>
+                    <span aria-hidden="true">&bull;</span>
+                    <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%b %-d, %Y' }}</time>
+                    <span aria-hidden="true">&bull;</span>
+                    <span>{{ read_minutes }} min read</span>
+                    <a class="ml-auto inline-flex items-center gap-1 text-[#20b89f] transition hover:text-white" href="{{ article.url }}">
+                      Read More
+                      <span aria-hidden="true">&rarr;</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="rounded-md border border-white/10 bg-[#15191b]/80 p-8 text-center text-sm font-semibold">
+            {{ section.settings.empty_text }}
+          </div>
+        {% endif %}
+
+        {% if paginate.pages > 1 %}
+          <nav class="mt-[22px] flex items-center justify-center gap-2.5" aria-label="Blog pagination">
+            {% if paginate.previous %}
+              <a class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-white/10 bg-[#111719]/60 text-[13px] font-extrabold text-[#C1C1C1]" href="{{ paginate.previous.url }}" aria-label="Previous page">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </a>
+            {% endif %}
+
+            {% for part in paginate.parts %}
+              {% if part.is_link %}
+                <a class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-white/10 bg-[#111719]/60 px-2 text-[13px] font-extrabold text-[#C1C1C1]" href="{{ part.url }}">{{ part.title }}</a>
+              {% elsif part.title == paginate.current_page %}
+                <span class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-[#178e79]/90 bg-[#178e79] px-2 text-[13px] font-extrabold text-white">{{ part.title }}</span>
+              {% else %}
+                <span class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-white/10 bg-[#111719]/60 px-2 text-[13px] font-extrabold text-[#C1C1C1]">{{ part.title }}</span>
+              {% endif %}
+            {% endfor %}
+
+            {% if paginate.next %}
+              <a class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-white/10 bg-[#111719]/60 text-[13px] font-extrabold text-[#C1C1C1]" href="{{ paginate.next.url }}" aria-label="Next page">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% endpaginate %}
+    </div>
+
+    <aside class="space-y-3 xl:sticky xl:top-5 xl:self-start" aria-label="Blog sidebar">
+      <div class="rounded-md border border-white/10 bg-[#15191b]/85 p-5">
+        <h2 class="m-0 text-[15px] font-extrabold text-white">Search Articles</h2>
+        <form class="relative mt-3" action="{{ routes.search_url }}" method="get" role="search">
+          <input type="hidden" name="type" value="article">
+          <input
+            class="h-[42px] w-full rounded-md border border-white/10 bg-[#111719] px-4 pr-11 text-[13px] font-semibold text-white placeholder:text-[#C1C1C1]/45"
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="Search the journal..."
+            aria-label="Search articles"
+          >
+          <button class="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-[#C1C1C1]/70 transition hover:text-white" type="submit" aria-label="Search">
+            <svg class="h-5 w-5 fill-none stroke-current stroke-[2]" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Z" stroke-linecap="round" /></svg>
+          </button>
+        </form>
+      </div>
+
+      {% if blog.all_tags.size > 0 %}
+        <div class="rounded-md border border-white/10 bg-[#15191b]/85 p-5">
+          <h2 class="m-0 text-[15px] font-extrabold text-white">Categories</h2>
+          <div class="mt-3 space-y-2">
+            {% for tag in blog.all_tags limit: 6 %}
+              <a class="flex items-center justify-between gap-4 text-[13px] font-bold text-[#C1C1C1]/82 transition hover:text-[#20b89f]" href="{{ blog.url }}/tagged/{{ tag | handle }}">
+                <span class="inline-flex items-center gap-2">
+                  <svg class="h-4 w-4 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10v10H4V10l8-6 8 6ZM9 20v-6h6v6" /></svg>
+                  {{ tag }}
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+          <a class="mt-3 inline-flex text-[13px] font-extrabold text-[#20b89f] transition hover:text-white" href="{{ blog.url }}">View all categories &rarr;</a>
+        </div>
+      {% endif %}
+
+      {% assign featured_article = blog.articles.first %}
+      {% if featured_article != blank %}
+        <div class="rounded-md border border-white/10 bg-[#15191b]/85 p-5">
+          <h2 class="m-0 text-[15px] font-extrabold text-white">Featured Article</h2>
+          <a class="group mt-3 grid grid-cols-[130px_1fr] gap-4" href="{{ featured_article.url }}">
+            <span class="block aspect-[1.45] overflow-hidden rounded bg-[#26282C]">
+              {% if featured_article.image %}
+                {{ featured_article.image | image_url: width: 360 | image_tag: loading: 'lazy', alt: featured_article.title, class: 'h-full w-full object-cover transition duration-500 group-hover:scale-105' }}
+              {% else %}
+                {{ 'lifestyle-2' | placeholder_svg_tag: 'h-full w-full object-cover opacity-35' }}
+              {% endif %}
+            </span>
+            <span class="min-w-0">
+              {% if featured_article.tags.first != blank %}
+                <span class="text-[10px] font-black uppercase tracking-[0.04em] text-[#20b89f]">{{ featured_article.tags.first }}</span>
+              {% endif %}
+              <span class="mt-1 block text-[15px] font-extrabold leading-tight text-white transition group-hover:text-[#20b89f]">{{ featured_article.title }}</span>
+              <span class="mt-1 block text-[12px] font-semibold leading-5 text-[#C1C1C1]/70">{{ featured_article.excerpt_or_content | strip_html | truncatewords: 10 }}</span>
+              <span class="mt-1 inline-flex text-[12px] font-extrabold text-[#20b89f]">Read More &rarr;</span>
+            </span>
+          </a>
+        </div>
+      {% endif %}
+
+      <div class="rounded-md border border-white/10 bg-[#15191b]/85 p-5">
+        <h2 class="m-0 text-[15px] font-extrabold text-white">Recent Posts</h2>
+        <div class="mt-3 space-y-3">
+          {% for recent_article in blog.articles limit: 3 %}
+            <a class="group grid grid-cols-[72px_1fr] gap-3" href="{{ recent_article.url }}">
+              <span class="block aspect-[1.35] overflow-hidden rounded bg-[#26282C]">
+                {% if recent_article.image %}
+                  {{ recent_article.image | image_url: width: 180 | image_tag: loading: 'lazy', alt: recent_article.title, class: 'h-full w-full object-cover transition duration-500 group-hover:scale-105' }}
+                {% else %}
+                  {{ 'image' | placeholder_svg_tag: 'h-full w-full object-cover opacity-35' }}
+                {% endif %}
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[12px] font-extrabold leading-tight text-white transition group-hover:text-[#20b89f]">{{ recent_article.title }}</span>
+                <time class="mt-1 block text-[11px] font-bold text-[#C1C1C1]/60" datetime="{{ recent_article.published_at | date: '%Y-%m-%d' }}">{{ recent_article.published_at | date: '%b %-d, %Y' }}</time>
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="rounded-md border border-white/10 bg-[#15191b]/85 p-5">
+        <h2 class="m-0 text-[15px] font-extrabold text-white">{{ section.settings.newsletter_heading }}</h2>
+        {% if section.settings.newsletter_text != blank %}
+          <p class="mt-1 text-[13px] font-semibold leading-5 text-[#C1C1C1]/78">{{ section.settings.newsletter_text }}</p>
+        {% endif %}
+        {% form 'customer', class: 'mt-3' %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <div class="flex overflow-hidden rounded-md border border-white/10 bg-[#111719]">
+            <input
+              class="min-w-0 flex-1 bg-transparent px-4 text-[13px] font-semibold text-white placeholder:text-[#C1C1C1]/45"
+              type="email"
+              name="contact[email]"
+              value="{{ form.email }}"
+              autocomplete="email"
+              placeholder="Enter your email address"
+              aria-label="Email address"
+              required
+            >
+            <button class="min-h-[42px] flex-none bg-[#178e79] px-5 text-[13px] font-extrabold text-white transition hover:bg-[#147967]" type="submit">Subscribe</button>
+          </div>
+          {% if form.posted_successfully? %}
+            <p class="mt-2 text-[12px] font-bold text-[#20b89f]">Thanks for subscribing.</p>
+          {% elsif form.errors %}
+            <div class="mt-2 text-[12px] font-bold text-red-300">{{ form.errors | default_errors }}</div>
+          {% endif %}
+        {% endform %}
+        <p class="mt-2 text-[11px] font-semibold text-[#C1C1C1]/55">No spam. Unsubscribe anytime.</p>
+      </div>
+    </aside>
+  </div>
+</section>
 
 {% schema %}
 {
   "name": "t:general.blog",
-  "settings": []
+  "settings": [
+    {
+      "type": "text",
+      "id": "breadcrumb_label",
+      "label": "Breadcrumb label",
+      "default": "Journal"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Journal"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Stories, guides, and inspiration for living a more adventurous life. From expert gear advice to off-grid escapes."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero image"
+    },
+    {
+      "type": "range",
+      "id": "articles_per_page",
+      "label": "Articles per page",
+      "min": 3,
+      "max": 18,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty text",
+      "default": "No articles are available yet."
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Newsletter heading",
+      "default": "Stay Inspired"
+    },
+    {
+      "type": "textarea",
+      "id": "newsletter_text",
+      "label": "Newsletter text",
+      "default": "Get stories, guides, and exclusive offers delivered to your inbox."
+    }
+  ]
 }
 {% endschema %}

@@ -22,9 +22,8 @@ body {
  * When a child element is given the `full-width` class, it will span
  * the entire viewport.
  */
-.shopify-section {
-  display: flex;
-  width: 100%;
+.shopify-section, .shopify-block {
+  display: block;
 }
 
 .container {
@@ -33,6 +32,7 @@ body {
   margin-inline: auto; /* Centers the container */
   padding-inline: 1rem; /* Optional: Adds breathing room on small screens */
 }
+
 /*.shopify-section {
   --content-width: min(
     calc(var(--page-width) - var(--page-margin) * 2),

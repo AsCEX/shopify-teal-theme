@@ -1,53 +1,322 @@
 {% comment %}
   This section is used in the list-collections template to render a list of
   collections.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
 {% endcomment %}
 
-<h1>{{ 'collections.title' | t }}</h1>
+{% liquid
+  assign collections_per_page = section.settings.collections_per_page
+  assign featured_badge = section.settings.featured_badge
 
-<div
-  class="collections {{ section.settings.grid_item_width }}"
-  style="--grid-gap: {{ section.settings.grid_gap }}px"
->
-  {% for collection in collections %}
-    <a class="collection-card" href="{{ collection.url }}">
-      <div class="collection-card__content">
-        <p>{{ collection.title }}</p>
+  if section.settings.hero_image != blank
+    assign hero_image = section.settings.hero_image | image_url: width: 2400
+  elsif collections.first.featured_image != blank
+    assign hero_image = collections.first.featured_image | image_url: width: 2400
+  else
+    assign hero_image = blank
+  endif
+%}
 
-        {% if collection.description %}
-          <p>{{ collection.description | strip_html | truncatewords: 15 }}</p>
+<section class="relative overflow-hidden bg-[#191A1C] text-[#C1C1C1]">
+  <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(circle at 72% 10%, rgba(23, 142, 121, 0.18), transparent 28%);"></div>
+
+  <div
+    class="relative isolate min-h-[178px] overflow-hidden border-y border-white/10 pb-8"
+    style="{% if hero_image != blank %}background-image: linear-gradient(90deg, rgba(17, 23, 25, 0.97) 0%, rgba(17, 23, 25, 0.82) 38%, rgba(17, 23, 25, 0.54) 68%, rgba(17, 23, 25, 0.9) 100%), url('{{ hero_image }}'); background-size: cover; background-position: center;{% else %}background-image: linear-gradient(135deg, #101416, #2b3133);{% endif %}"
+  >
+    <div class="pointer-events-none absolute -right-[10%] bottom-5 left-1/2 -z-[1] h-24 rotate-[-8deg] rounded-t-[55%] border-t-2 border-[#178e79]/80"></div>
+
+    <div class="mx-auto w-full max-w-[1640px] px-3 md:px-4">
+      <nav class="flex items-center gap-3 pt-[22px] text-[13px] font-bold" aria-label="Breadcrumb">
+        <a class="text-[#20b89f] transition hover:text-white" href="{{ routes.root_url }}">Home</a>
+        <span class="text-[#C1C1C1]/70" aria-hidden="true">&rsaquo;</span>
+        <span class="text-[#C1C1C1]/70">{{ section.settings.breadcrumb_label }}</span>
+      </nav>
+
+      <div class="mt-[18px] max-w-[620px]">
+        <h1 class="m-0 text-[32px] font-extrabold leading-none text-white sm:text-5xl">
+          {{ section.settings.heading }}
+        </h1>
+        {% if section.settings.subheading != blank %}
+          <p class="mt-3 max-w-[460px] text-[15px] leading-6 text-[#C1C1C1]/85">
+            {{ section.settings.subheading }}
+          </p>
         {% endif %}
       </div>
-    </a>
-  {% endfor %}
-</div>
+    </div>
+  </div>
 
+  <div class="relative mx-auto w-full max-w-[1640px] px-3 py-[22px] pb-[42px] md:px-4">
+    <div class="mb-5 flex flex-col items-stretch gap-4 md:flex-row md:items-center md:justify-between">
+      <div class="flex items-center gap-2.5 overflow-x-auto pb-1" aria-label="Collection views">
+        <a
+          class="inline-flex min-h-9 flex-none items-center gap-2 rounded-md border border-[#178e79]/95 bg-[#178e79] px-[18px] text-[13px] font-extrabold text-white"
+          href="{{ routes.collections_url }}"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" stroke="currentColor" stroke-width="2" />
+          </svg>
+          View All
+        </a>
+        <a
+          class="inline-flex min-h-9 flex-none items-center gap-2 rounded-md border border-white/10 bg-[#191A1C]/80 px-[18px] text-[13px] font-extrabold text-[#C1C1C1] transition hover:border-[#178e79]/70 hover:text-white"
+          href="{{ routes.collections_url }}"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2l-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+          Featured
+        </a>
+        <a
+          class="inline-flex min-h-9 flex-none items-center gap-2 rounded-md border border-white/10 bg-[#191A1C]/80 px-[18px] text-[13px] font-extrabold text-[#C1C1C1] transition hover:border-[#178e79]/70 hover:text-white"
+          href="{{ routes.collections_url }}"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 8v5l3 2m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          Newest
+        </a>
+      </div>
+
+      <div class="flex items-center justify-between gap-2.5 md:justify-start">
+        <label class="text-[13px] font-bold text-[#C1C1C1]/85" for="CollectionsSort-{{ section.id }}">Sort by:</label>
+        <select
+          id="CollectionsSort-{{ section.id }}"
+          class="h-[42px] min-w-0 flex-1 rounded-md border border-white/10 bg-[#15191b] px-3.5 text-[13px] font-bold text-[#C1C1C1] md:min-w-[196px] md:flex-none"
+          aria-label="Sort collections"
+        >
+          <option selected>Featured</option>
+          <option>Alphabetical</option>
+          <option>Product count</option>
+        </select>
+      </div>
+    </div>
+
+    {% paginate collections by collections_per_page %}
+      {% if collections.size > 0 %}
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {% for collection in collections %}
+            {% liquid
+              assign is_featured_tile = false
+              if forloop.first and paginate.current_page == 1
+                assign is_featured_tile = true
+              endif
+            %}
+
+            <a
+              class="group relative flex min-h-[280px] overflow-hidden rounded-md border bg-[linear-gradient(180deg,rgba(38,40,44,0.88),rgba(17,23,25,0.96))] text-[#C1C1C1] shadow-[0_16px_34px_rgba(0,0,0,0.22)] transition hover:-translate-y-1 hover:border-[#178e79]/70 hover:shadow-[0_20px_44px_rgba(0,0,0,0.36)] md:min-h-[188px] {% if is_featured_tile %}border-[#178e79]/95 md:row-span-2 md:min-h-[400px]{% else %}border-white/10{% endif %}"
+              href="{{ collection.url }}"
+            >
+              <div class="absolute inset-0 overflow-hidden">
+                {% if collection.featured_image != blank %}
+                  {{
+                    collection.featured_image
+                    | image_url: width: 980
+                    | image_tag:
+                      loading: 'lazy',
+                      alt: collection.title,
+                      class: 'h-full w-full object-cover transition duration-500 group-hover:scale-105'
+                  }}
+                {% else %}
+                  {{ 'collection-1' | placeholder_svg_tag: 'h-full w-full object-cover opacity-40' }}
+                {% endif %}
+                <div class="absolute inset-0 {% if is_featured_tile %}bg-[linear-gradient(180deg,rgba(17,23,25,0.18),rgba(17,23,25,0.48)_42%,rgba(17,23,25,0.96))]{% else %}bg-[linear-gradient(180deg,rgba(17,23,25,0.14),rgba(17,23,25,0.78)_62%,rgba(17,23,25,0.96))]{% endif %}"></div>
+              </div>
+
+              <div class="relative z-[1] flex w-full flex-col justify-end p-[18px] pb-5 {% unless is_featured_tile %}min-h-[104px] pt-[92px]{% endunless %}">
+                {% if is_featured_tile and featured_badge != blank %}
+                  <span class="absolute left-[18px] top-[18px] inline-flex min-h-[22px] items-center rounded bg-[#178e79] px-3 text-[10px] font-black uppercase text-white">
+                    {{ featured_badge }}
+                  </span>
+                {% endif %}
+
+                {% if is_featured_tile %}
+                  <h2 class="m-0 max-w-[260px] text-[28px] font-extrabold leading-none text-white sm:text-[40px]">
+                    {{ collection.title }}
+                  </h2>
+                  {% if collection.description != blank %}
+                    <p class="mt-2 max-w-[330px] text-[13px] leading-5 text-[#C1C1C1]/85">
+                      {{ collection.description | strip_html | truncatewords: 18 }}
+                    </p>
+                  {% else %}
+                    <p class="mt-2 max-w-[330px] text-[13px] leading-5 text-[#C1C1C1]/85">
+                      {{ section.settings.featured_fallback_text }}
+                    </p>
+                  {% endif %}
+                  <span class="mt-6 inline-flex w-fit items-center gap-2.5 rounded bg-[#178e79] px-5 py-3 text-[13px] font-black text-white transition group-hover:bg-[#147967]">
+                    {{ section.settings.featured_button_label }}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                {% else %}
+                  <div class="grid grid-cols-[42px_1fr] items-start gap-3">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#111719]/45 text-white">
+                      {% case forloop.index0 %}
+                        {% when 1 %}
+                          <svg class="h-5 w-5 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1.5 12h-15L6 8Zm3 0V6a3 3 0 0 1 6 0v2" /></svg>
+                        {% when 2 %}
+                          <svg class="h-5 w-5 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l3 5-4 3v8H8v-8L4 9l3-5Z" /></svg>
+                        {% when 3 %}
+                          <svg class="h-5 w-5 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c3-1 5-4 8-4s5 3 8 4l-2 4H6l-2-4Zm5-4 2-6h3l2 6" /></svg>
+                        {% when 4 %}
+                          <svg class="h-5 w-5 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 0 1 8 0v2h2v11H6V9h2V7Z" /></svg>
+                        {% when 5 %}
+                          <svg class="h-5 w-5 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 8l10 8M17 8 7 16" /></svg>
+                        {% when 6 %}
+                          <svg class="h-5 w-5 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-8 12h6l-1 8 9-13h-6l1-7Z" /></svg>
+                        {% when 7 %}
+                          <svg class="h-5 w-5 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 5l8 6v9H4v-9Z" /></svg>
+                        {% else %}
+                          <svg class="h-5 w-5 fill-none stroke-current stroke-[1.8]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v11H4V7Zm4 0V5h8v2" /></svg>
+                      {% endcase %}
+                    </span>
+                    <div>
+                      <h3 class="m-0 text-xl font-extrabold leading-none text-white">
+                        {{ collection.title }}
+                      </h3>
+                      {% if collection.description != blank %}
+                        <p class="mt-2 max-w-[330px] text-[13px] leading-5 text-[#C1C1C1]/85">
+                          {{ collection.description | strip_html | truncatewords: 9 }}
+                        </p>
+                      {% else %}
+                        <p class="mt-2 max-w-[330px] text-[13px] leading-5 text-[#C1C1C1]/85">
+                          {{ section.settings.card_fallback_text }}
+                        </p>
+                      {% endif %}
+                      {% if section.settings.show_product_count %}
+                        <span class="mt-3 inline-flex text-[13px] font-medium text-[#178e79]">
+                          {{ collection.products_count }} Product{% if collection.products_count != 1 %}s{% endif %}
+                        </span>
+                      {% endif %}
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="rounded-md border border-white/10 bg-[#26282C]/70 p-8 text-center">
+          {{ section.settings.empty_text }}
+        </div>
+      {% endif %}
+
+      {% if paginate.pages > 1 %}
+        <nav class="mt-[22px] flex items-center justify-center gap-2.5" aria-label="Collections pagination">
+          {% if paginate.previous %}
+            <a class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-white/10 bg-[#111719]/60 text-[13px] font-extrabold text-[#C1C1C1]" href="{{ paginate.previous.url }}" aria-label="Previous page">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          {% else %}
+            <span class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-white/10 bg-[#111719]/60 text-[13px] font-extrabold text-[#C1C1C1]" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          {% endif %}
+
+          {% for part in paginate.parts %}
+            {% if part.is_link %}
+              <a class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-white/10 bg-[#111719]/60 text-[13px] font-extrabold text-[#C1C1C1]" href="{{ part.url }}">{{ part.title }}</a>
+            {% elsif part.title == paginate.current_page %}
+              <span class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-[#178e79]/90 bg-[#178e79] text-[13px] font-extrabold text-white">{{ part.title }}</span>
+            {% else %}
+              <span class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-white/10 bg-[#111719]/60 text-[13px] font-extrabold text-[#C1C1C1]">{{ part.title }}</span>
+            {% endif %}
+          {% endfor %}
+
+          {% if paginate.next %}
+            <a class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-white/10 bg-[#111719]/60 text-[13px] font-extrabold text-[#C1C1C1]" href="{{ paginate.next.url }}" aria-label="Next page">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          {% else %}
+            <span class="inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-md border border-white/10 bg-[#111719]/60 text-[13px] font-extrabold text-[#C1C1C1]" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% endpaginate %}
+  </div>
+</section>
 
 {% schema %}
 {
   "name": "t:general.collections_grid",
   "settings": [
     {
-      "type": "select",
-      "id": "grid_item_width",
-      "label": "t:labels.grid_item_width",
-      "options": [
-        { "value": "collections--compact", "label": "t:options.size.small" },
-        { "value": "collections--full", "label": "t:options.size.large" }
-      ],
-      "default": "collections--full"
+      "type": "text",
+      "id": "breadcrumb_label",
+      "label": "Breadcrumb label",
+      "default": "Collections"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by Collection"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Explore our thoughtfully curated collections, designed for every adventure, lifestyle, and need."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero image"
+    },
+    {
+      "type": "text",
+      "id": "featured_badge",
+      "label": "Featured badge",
+      "default": "Featured collection"
+    },
+    {
+      "type": "text",
+      "id": "featured_button_label",
+      "label": "Featured button label",
+      "default": "Shop Collection"
+    },
+    {
+      "type": "textarea",
+      "id": "featured_fallback_text",
+      "label": "Featured fallback text",
+      "default": "Gear up with our most versatile essentials built to perform wherever the journey takes you."
+    },
+    {
+      "type": "textarea",
+      "id": "card_fallback_text",
+      "label": "Card fallback text",
+      "default": "Purpose-built gear for everyday adventures."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_count",
+      "label": "Show product count",
+      "default": true
     },
     {
       "type": "range",
-      "id": "grid_gap",
-      "label": "t:labels.grid_gap",
-      "min": 0,
-      "max": 50,
-      "step": 5,
-      "unit": "px",
-      "default": 10
+      "id": "collections_per_page",
+      "label": "Collections per page",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty text",
+      "default": "No collections are available yet."
     }
   ],
   "presets": [{ "name": "t:general.collections_grid" }]

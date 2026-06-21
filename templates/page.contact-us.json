@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "contact_form": {
+      "type": "contact-page",
+      "settings": {
+        "heading": "Contact Us"
+      }
+    }
+  },
+  "order": [
+    "contact_form"
+  ]
+}

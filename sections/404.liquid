@@ -1,23 +1,227 @@
 {% comment %}
   This section is used in the 404 template to render page shown when customers
   enter an invalid store URL.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/404
 {% endcomment %}
 
-<h1>{{ '404.title' | t }}</h1>
+{% liquid
+  assign service_link = section.settings.service_link | default: '/pages/help-center'
+  assign contact_link = section.settings.contact_link | default: '/pages/contact'
+%}
 
-<p>
-  {{ '404.not_found' | t }}
-</p>
+<section class="relative isolate min-h-[560px] overflow-hidden border-t border-white/10 text-[#C1C1C1]">
+  <div class="absolute inset-0 -z-[3]"></div>
 
-<a href="{{ routes.all_products_collection_url }}">
-  {{ '404.back_to_shopping' | t }}
-</a>
+  <div class="absolute inset-0 -z-[2]">
+    {% if section.settings.background_image != blank %}
+      {{
+        section.settings.background_image
+        | image_url: width: 2400
+        | image_tag:
+          loading: 'eager',
+          alt: section.settings.heading,
+          class: 'h-full w-full object-cover object-center opacity-70'
+      }}
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'h-full w-full object-cover object-center opacity-20' }}
+    {% endif %}
+  </div>
+
+  <div class="absolute inset-0 -z-[1]"></div>
+  <div class="absolute inset-x-0 top-0 -z-[1] h-32"></div>
+  <div class="pointer-events-none absolute left-0 top-0 h-px w-full "></div>
+
+  <div class="mx-auto flex min-h-[580px] w-full max-w-[1640px] items-start px-5 py-12 md:px-8">
+    <div class="max-w-[560px]">
+      <p class="m-0 text-[76px] font-black leading-[0.86] text-[#178e79] md:text-[120px]">
+        {{ section.settings.error_code }}
+      </p>
+
+      <h1 class="mt-4 text-3xl font-black uppercase leading-none tracking-wide text-white md:text-5xl">
+        {{ section.settings.heading }}
+      </h1>
+
+      <span class="mt-4 block h-1 w-14 rounded-full bg-[#178e79]"></span>
+
+      {% if section.settings.text != blank %}
+        <div class="mt-5 max-w-[520px] text-base leading-7 text-white/85">
+          {{ section.settings.text }}
+        </div>
+      {% endif %}
+
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+        <a
+          class="inline-flex min-h-[52px] items-center justify-center gap-3 rounded-md bg-[#178e79] px-7 text-sm font-black uppercase tracking-wide text-white transition hover:bg-[#147967]"
+          href="{{ routes.root_url }}"
+        >
+          <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 11 12 4l8 7v9H6v-6h12" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          {{ section.settings.home_button_label }}
+        </a>
+
+        <a
+          class="inline-flex min-h-[52px] items-center justify-center gap-3 rounded-md border border-[#178e79] px-7 text-sm font-black uppercase tracking-wide text-[#26c3aa] transition hover:bg-[#178e79] hover:text-white"
+          href="{{ routes.all_products_collection_url }}"
+        >
+          <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          {{ section.settings.shopping_button_label }}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="relative mx-auto w-full max-w-[1640px] px-5 md:px-8">
+    <div class="grid overflow-hidden rounded-xl border border-white/10 bg-[#191A1C]/90 shadow-2xl shadow-black/30 backdrop-blur md:grid-cols-4">
+      <a class="group flex items-center gap-4 border-b border-white/10 p-5 transition hover:bg-white/5 md:border-b-0 md:border-r" href="{{ service_link }}">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#178e79]/45 text-[#26c3aa]">
+          <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12a8 8 0 0 1-8 8H7l-4 2 1.6-4.4A8 8 0 1 1 21 12Z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span>
+          <span class="block text-sm font-black uppercase tracking-wide text-white">{{ section.settings.service_title }}</span>
+          <span class="mt-1 block text-sm text-[#C1C1C1]/70">{{ section.settings.service_text }}</span>
+        </span>
+      </a>
+
+      <a class="group flex items-center gap-4 border-b border-white/10 p-5 transition hover:bg-white/5 md:border-b-0 md:border-r" href="{{ contact_link }}">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#178e79]/45 text-[#26c3aa]">
+          <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5h16v14H4V5Zm0 3 8 5 8-5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span>
+          <span class="block text-sm font-black uppercase tracking-wide text-white">{{ section.settings.contact_title }}</span>
+          <span class="mt-1 block text-sm text-[#C1C1C1]/70">{{ section.settings.contact_text }}</span>
+        </span>
+      </a>
+
+      <a class="group flex items-center gap-4 border-b border-white/10 p-5 transition hover:bg-white/5 md:border-b-0 md:border-r" href="{{ routes.collections_url }}">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#178e79]/45 text-[#26c3aa]">
+          <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span>
+          <span class="block text-sm font-black uppercase tracking-wide text-white">{{ section.settings.collections_title }}</span>
+          <span class="mt-1 block text-sm text-[#C1C1C1]/70">{{ section.settings.collections_text }}</span>
+        </span>
+      </a>
+
+      <a class="group flex items-center gap-4 p-5 transition hover:bg-white/5" href="{{ routes.search_url }}">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#178e79]/45 text-[#26c3aa]">
+          <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m21 21-4.3-4.3M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span>
+          <span class="block text-sm font-black uppercase tracking-wide text-white">{{ section.settings.search_title }}</span>
+          <span class="mt-1 block text-sm text-[#C1C1C1]/70">{{ section.settings.search_text }}</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
 
 {% schema %}
 {
   "name": "t:general.404",
-  "settings": []
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image"
+    },
+    {
+      "type": "text",
+      "id": "error_code",
+      "label": "Error code",
+      "default": "404"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Page Not Found"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Looks like you've wandered off the trail.<br>The page you're looking for doesn't exist or has moved.</p>"
+    },
+    {
+      "type": "text",
+      "id": "home_button_label",
+      "label": "Home button label",
+      "default": "Back to Home"
+    },
+    {
+      "type": "text",
+      "id": "shopping_button_label",
+      "label": "Shopping button label",
+      "default": "Continue Shopping"
+    },
+    {
+      "type": "url",
+      "id": "service_link",
+      "label": "Customer service link"
+    },
+    {
+      "type": "text",
+      "id": "service_title",
+      "label": "Customer service title",
+      "default": "Customer Service"
+    },
+    {
+      "type": "text",
+      "id": "service_text",
+      "label": "Customer service text",
+      "default": "Get help finding your way."
+    },
+    {
+      "type": "url",
+      "id": "contact_link",
+      "label": "Contact link"
+    },
+    {
+      "type": "text",
+      "id": "contact_title",
+      "label": "Contact title",
+      "default": "Contact Us"
+    },
+    {
+      "type": "text",
+      "id": "contact_text",
+      "label": "Contact text",
+      "default": "Reach our support team."
+    },
+    {
+      "type": "text",
+      "id": "collections_title",
+      "label": "Collections title",
+      "default": "Explore Categories"
+    },
+    {
+      "type": "text",
+      "id": "collections_text",
+      "label": "Collections text",
+      "default": "Browse curated gear."
+    },
+    {
+      "type": "text",
+      "id": "search_title",
+      "label": "Search title",
+      "default": "Search Store"
+    },
+    {
+      "type": "text",
+      "id": "search_text",
+      "label": "Search text",
+      "default": "Find products quickly."
+    }
+  ]
 }
 {% endschema %}

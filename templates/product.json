@@ -10,49 +10,115 @@
 {
   "sections": {
     "main": {
-      "type": "product-information",
+      "type": "product-detail",
       "blocks": {
-        "product_media": {
-          "type": "_product-media",
-          "settings": {}
-        },
-        "product_details": {
-          "type": "_product-details",
+        "product_detail": {
+          "type": "_product-detail",
+          "settings": {},
           "blocks": {
-            "product_breadcrumbs": {
-              "type": "_product-breadcrumbs",
-              "settings": {}
+            "product_media": {
+              "type": "_product-media",
+              "settings": {},
+              "blocks": {}
             },
-            "product_collection": {
-              "type": "_product-collection",
-              "settings": {}
-            },
-            "product_title": {
-              "type": "_product-title",
-              "settings": {}
-            },
-             "product_description": {
-              "type": "_product-description",
-              "settings": {}
-             },
-             "product_form": {
-              "type": "_product-form",
-              "settings": {}
-             }
+            "product_info": {
+              "type": "_product-info",
+              "settings": {},
+              "blocks": {
+                "product_breadcrumbs": {
+                  "type": "_product-breadcrumbs",
+                  "settings": {
+                    "text_size": "text-4xl"
+                  },
+                  "blocks": {}
+                },
+                "product_collection": {
+                  "type": "_product-collection",
+                  "settings": {
+                    "text_size": "text-4xl"
+                  },
+                  "blocks": {}
+                },
+                "product_title": {
+                  "type": "_product-title",
+                  "settings": {
+                    "text_size": "text-4xl"
+                  },
+                  "blocks": {}
+                },
+                "judge_me_reviews_preview_badge_zenKQX": {
+                  "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+                  "settings": {}
+                },
+                "product_description": {
+                  "type": "_product-description",
+                  "settings": {
+                    "text_size": "text-4xl"
+                  },
+                  "blocks": {}
+                },
+                "product_form": {
+                  "type": "_product-form",
+                  "settings": {
+                    "text_size": "text-4xl"
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "product_breadcrumbs",
+                "product_collection",
+                "product_title",
+                "judge_me_reviews_preview_badge_zenKQX",
+                "product_description",
+                "product_form"
+              ]
+            }
           },
           "block_order": [
-            "product_breadcrumbs",
-            "product_collection",
-            "product_title",
-            "product_description",
-            "product_form"
-          ],
-          "settings": {}
+            "product_media",
+            "product_info"
+          ]
+        },
+        "container": {
+          "type": "container",
+          "settings": {
+            "background_color": "",
+            "layout_direction": "flex-col"
+          },
+          "blocks": {
+            "judge_me_reviews_review_widget_qtqprW": {
+              "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+              "settings": {
+                "review_data": "sample_data",
+                "max_width": 1200,
+                "show_shop_reviews": false,
+                "empty_state": "empty_widget"
+              }
+            },
+            "featured_collection": {
+              "type": "featured-collection",
+              "settings": {
+                "heading": "Featured collection",
+                "collection": "featured-collection",
+                "products_to_show": 4,
+                "padding_top": 0,
+                "padding_bottom": 0,
+                "padding_left": 0,
+                "padding_right": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "judge_me_reviews_review_widget_qtqprW",
+            "featured_collection"
+          ]
         }
       },
       "block_order": [
-        "product_media",
-        "product_details"
+        "product_detail",
+        "container"
       ],
       "settings": {}
     }

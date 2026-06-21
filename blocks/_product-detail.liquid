@@ -1,0 +1,32 @@
+<!-- PDP Block -->
+<div class="grid gap-12 lg:grid-cols-2">
+{% content_for 'blocks' %}
+</div>
+
+{% schema %}
+{
+  "name": "Product Detail",
+  "blocks": [
+    {
+      "type": "_product-media"
+    },
+    {
+      "type": "_product-info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Detail",
+      "category": "Banner",
+      "blocks": [
+        {
+          "type": "_product-media"
+        },
+        {
+          "type": "_product-info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

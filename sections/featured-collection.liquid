@@ -30,6 +30,12 @@
 
               <div class="product-card__price">{{ product.price | money }}</div>
 
+              <!-- Start of Judge.me code -->
+                <div class="jdgm-widget jdgm-preview-badge" data-id="{{ product.id }}">
+                  {{ product.metafields.judgeme.badge }}
+                </div>
+              <!-- End of Judge.me code -->
+
               {% assign product_form_id = 'featured-collection-product-form-' | append: section.id | append: '-' | append: product.id %}
               {% form 'product', product, id: product_form_id %}
                 <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
