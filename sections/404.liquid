@@ -32,7 +32,7 @@
 
   <div class="mx-auto flex min-h-[580px] w-full max-w-[1640px] items-start px-5 py-12 md:px-8">
     <div class="max-w-[560px]">
-      <p class="m-0 text-[76px] font-black leading-[0.86] text-[#178e79] md:text-[120px]">
+      <p class="m-0 text-[76px] font-black leading-[0.86] text-[var(--color-primary)] md:text-[120px]">
         {{ section.settings.error_code }}
       </p>
 
@@ -40,7 +40,7 @@
         {{ section.settings.heading }}
       </h1>
 
-      <span class="mt-4 block h-1 w-14 rounded-full bg-[#178e79]"></span>
+      <span class="mt-4 block h-1 w-14 rounded-full bg-[var(--color-primary)]"></span>
 
       {% if section.settings.text != blank %}
         <div class="mt-5 max-w-[520px] text-base leading-7 text-white/85">
@@ -50,7 +50,7 @@
 
       <div class="mt-7 flex flex-col gap-3 sm:flex-row">
         <a
-          class="inline-flex min-h-[52px] items-center justify-center gap-3 rounded-md bg-[#178e79] px-7 text-sm font-black uppercase tracking-wide text-white transition hover:bg-[#147967]"
+          class="inline-flex min-h-[52px] items-center justify-center gap-3 rounded-md bg-[var(--color-primary)] px-7 text-sm font-black uppercase tracking-wide text-white transition hover:bg-[#147967]"
           href="{{ routes.root_url }}"
         >
           <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
@@ -60,7 +60,7 @@
         </a>
 
         <a
-          class="inline-flex min-h-[52px] items-center justify-center gap-3 rounded-md border border-[#178e79] px-7 text-sm font-black uppercase tracking-wide text-[#26c3aa] transition hover:bg-[#178e79] hover:text-white"
+          class="inline-flex min-h-[52px] items-center justify-center gap-3 rounded-md border border-[var(--color-primary)] px-7 text-sm font-black uppercase tracking-wide text-[#26c3aa] transition hover:bg-[var(--color-primary)] hover:text-white"
           href="{{ routes.all_products_collection_url }}"
         >
           <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
@@ -75,7 +75,7 @@
   <div class="relative mx-auto w-full max-w-[1640px] px-5 md:px-8">
     <div class="grid overflow-hidden rounded-xl border border-white/10 bg-[#191A1C]/90 shadow-2xl shadow-black/30 backdrop-blur md:grid-cols-4">
       <a class="group flex items-center gap-4 border-b border-white/10 p-5 transition hover:bg-white/5 md:border-b-0 md:border-r" href="{{ service_link }}">
-        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#178e79]/45 text-[#26c3aa]">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--color-primary)]/45 text-[#26c3aa]">
           <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M21 12a8 8 0 0 1-8 8H7l-4 2 1.6-4.4A8 8 0 1 1 21 12Z" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
@@ -87,7 +87,7 @@
       </a>
 
       <a class="group flex items-center gap-4 border-b border-white/10 p-5 transition hover:bg-white/5 md:border-b-0 md:border-r" href="{{ contact_link }}">
-        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#178e79]/45 text-[#26c3aa]">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--color-primary)]/45 text-[#26c3aa]">
           <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 5h16v14H4V5Zm0 3 8 5 8-5" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
@@ -99,7 +99,7 @@
       </a>
 
       <a class="group flex items-center gap-4 border-b border-white/10 p-5 transition hover:bg-white/5 md:border-b-0 md:border-r" href="{{ routes.collections_url }}">
-        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#178e79]/45 text-[#26c3aa]">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--color-primary)]/45 text-[#26c3aa]">
           <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z" stroke-linejoin="round" />
           </svg>
@@ -111,7 +111,7 @@
       </a>
 
       <a class="group flex items-center gap-4 p-5 transition hover:bg-white/5" href="{{ routes.search_url }}">
-        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#178e79]/45 text-[#26c3aa]">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--color-primary)]/45 text-[#26c3aa]">
           <svg class="h-5 w-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m21 21-4.3-4.3M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" stroke-linecap="round" />
           </svg>

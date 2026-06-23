@@ -1,50 +1,125 @@
 {% comment %}
-  This section renders the collection shopping page.
-  Shopify Search & Discovery controls which filters appear in collection.filters.
+  This section renders a product grid for collection and search templates.
+  Shopify Search & Discovery controls which filters appear.
 {% endcomment %}
 
-<section class="container py-10">
+{% liquid
+  assign is_search_page = false
+  assign grid_form_id = 'ProductGridFilters-' | append: section.id
+  assign grid_action = collection.url
+  assign grid_eyebrow = 'Shop'
+  assign grid_title = collection.title
+  assign grid_description = collection.description
+  assign grid_count = collection.products_count
+  assign grid_count_label = 'products'
+  assign grid_filters = collection.filters
+  assign grid_sort_options = collection.sort_options
+  assign grid_sort_by = collection.sort_by | default: collection.default_sort_by
+  assign grid_clear_url = collection.url
+  assign grid_empty_text = 'No products match these filters.'
+
+  if request.page_type == 'search'
+    assign is_search_page = true
+    assign grid_action = routes.search_url
+    assign grid_eyebrow = 'Search'
+    assign grid_title = 'Search'
+    assign grid_description = section.settings.search_intro
+    assign grid_count = search.results_count
+    assign grid_filters = search.filters
+    assign grid_sort_options = search.sort_options
+    assign grid_sort_by = search.sort_by | default: search.default_sort_by
+    assign encoded_search_terms = search.terms | url_encode
+    assign grid_clear_url = routes.search_url | append: '?q=' | append: encoded_search_terms | append: '&type=product&options%5Bprefix%5D=last'
+    assign grid_empty_text = 'No products match this search.'
+  endif
+%}
+
+<section class="container py-10" data-collection-ajax-section="{{ section.id }}">
   <div class="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
     <div>
-      <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-[#178e79]">Shop</p>
-      <h1 class="text-3xl font-semibold text-white md:text-4xl">{{ collection.title }}</h1>
-      {% if collection.description != blank %}
-        <div class="mt-3 max-w-3xl leading-7 text-[#C1C1C1]">{{ collection.description }}</div>
+      <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-[var(--color-primary)]">{{ grid_eyebrow }}</p>
+      <h1 class="text-3xl font-semibold text-white md:text-4xl">{{ grid_title }}</h1>
+      {% if is_search_page and search.performed %}
+        <p class="mt-3 max-w-3xl leading-7 text-[#C1C1C1]">
+          {% if grid_count == 1 %}
+            1 result for "{{ search.terms | escape }}"
+          {% else %}
+            {{ grid_count }} results for "{{ search.terms | escape }}"
+          {% endif %}
+        </p>
+      {% elsif grid_description != blank %}
+        <div class="mt-3 max-w-3xl leading-7 text-[#C1C1C1]">{{ grid_description }}</div>
       {% endif %}
     </div>
 
-    <p class="text-sm text-[#C1C1C1]/80">{{ collection.products_count }} products</p>
+    {% if is_search_page %}
+      <form id="ProductGridSearch-{{ section.id }}" class="w-full max-w-xl" action="{{ routes.search_url }}" method="get" role="search">
+        <input type="hidden" name="type" value="product">
+        <input type="hidden" name="options[prefix]" value="last">
+        <div class="flex overflow-hidden rounded-md border border-white/10 bg-[#191A1C] shadow-[0_14px_32px_rgba(0,0,0,0.22)] focus-within:border-[var(--color-primary)]/70">
+          <input
+            class="min-h-[48px] min-w-0 flex-1 bg-transparent px-4 text-sm font-semibold text-white placeholder:text-[#C1C1C1]/45"
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ 'search.placeholder' | t }}"
+            aria-label="{{ 'search.placeholder' | t }}"
+          >
+          <button class="inline-flex min-h-[48px] flex-none items-center justify-center gap-2 bg-[var(--color-primary)] px-5 text-sm font-extrabold text-white transition hover:bg-[#147967]" type="submit">
+            <svg class="h-5 w-5 fill-none stroke-current stroke-[2]" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m21 21-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Z" stroke-linecap="round" />
+            </svg>
+            {{ 'search.submit' | t }}
+          </button>
+        </div>
+      </form>
+    {% else %}
+      <p class="text-sm text-[#C1C1C1]/80">{{ grid_count }} {{ grid_count_label }}</p>
+    {% endif %}
   </div>
 
-  <form id="CollectionFilters-{{ section.id }}" method="get" action="{{ collection.url }}"></form>
+  {% if is_search_page and search.performed == false %}
+    <div class="rounded-lg border border-white/10 bg-[#26282C]/70 p-8 text-center text-[#C1C1C1]">
+      {{ section.settings.search_intro }}
+    </div>
+  {% else %}
+  <form id="{{ grid_form_id }}" method="get" action="{{ grid_action }}">
+    {% if is_search_page %}
+      <input type="hidden" name="q" value="{{ search.terms | escape }}">
+      <input type="hidden" name="type" value="product">
+      <input type="hidden" name="options[prefix]" value="last">
+    {% endif %}
+  </form>
 
     <div class="grid gap-8 lg:grid-cols-[280px_1fr]">
       <aside class="rounded-lg border border-white/10 bg-[#26282C]/70 p-5 max-h-max">
         <div class="mb-5 flex items-center justify-between gap-4">
           <h2 class="text-sm font-bold uppercase tracking-wide text-white">Filter</h2>
-          {% if collection.filters != empty %}
-            <a href="{{ collection.url }}" class="text-sm font-semibold text-[#178e79] hover:text-white">Clear all</a>
+          {% if grid_filters != empty %}
+            <a href="{{ grid_clear_url }}" class="text-sm font-normal text-[var(--color-primary)] hover:text-white" data-collection-ajax-link>Clear all</a>
           {% endif %}
         </div>
 
-        {% for filter in collection.filters %}
+        {% for filter in grid_filters %}
           <details class="border-t border-white/10 py-4" open>
             <summary class="cursor-pointer text-sm font-semibold uppercase tracking-wide text-white">
-              {{ filter.label }}
+              <span class="ml-2">{{ filter.label }}</span>
+              <span class="float-right text-[var(--color-primary)] font-normal">{{ filter.values.size }}</span>
             </summary>
 
-            <div class="mt-4 space-y-3">
+            <div class="mt-4 space-y-3 max-h-[320px] overflow-y-scroll pb-2 pr-4">
               {% case filter.type %}
                 {% when 'boolean', 'list' %}
                   {% for value in filter.values %}
                     <label class="flex cursor-pointer items-center justify-between gap-3 text-sm text-[#C1C1C1]">
                       <span class="flex items-center gap-3">
                         <input
-                          class="h-4 w-4 accent-[#178e79]"
+                          class="h-4 w-4 accent-[var(--color-primary)]"
                           type="checkbox"
-                          form="CollectionFilters-{{ section.id }}"
+                          form="{{ grid_form_id }}"
                           name="{{ value.param_name }}"
                           value="{{ value.value }}"
+                          data-collection-filter-input
                           {% if value.active %}
                             checked
                           {% endif %}
@@ -59,191 +134,363 @@
                   {% endfor %}
 
                 {% when 'price_range' %}
-                  <div class="grid grid-cols-2 gap-3">
-                    <label class="text-xs font-semibold uppercase tracking-wide text-[#C1C1C1]/70">
-                      Min
+                  {% liquid
+                    assign price_max = filter.range_max | money_without_currency | replace: ',', ''
+                    assign price_min_value = filter.min_value.value | money_without_currency | replace: ',', ''
+                    assign price_max_value = filter.max_value.value | money_without_currency | replace: ',', ''
+
+                    if price_min_value == blank
+                      assign price_min_value = 0
+                    endif
+
+                    if price_max_value == blank
+                      assign price_max_value = price_max
+                    endif
+                  %}
+
+                  <div
+                    class="space-y-3"
+                    data-price-range
+                    data-money-format="{{ cart.currency.symbol }}"
+                  >
+                    <div class="flex items-center justify-between gap-3 text-xs font-bold uppercase tracking-wide text-[#C1C1C1]/70">
+                      <span data-price-min-label>{{ price_min_value | money_without_trailing_zeros }}</span>
+                      <span data-price-max-label>{{ price_max_value | money_without_trailing_zeros }}</span>
+                    </div>
+
+                    <div class="relative h-8">
+                      <div class="absolute mt-2 left-0 right-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/10"></div>
+                      <div class="absolute mt-2 top-1/2 h-1 -translate-y-1/2 rounded-full bg-[var(--color-primary)]" data-price-range-fill></div>
                       <input
-                        class="mt-2 w-full rounded-md border border-white/10 bg-[#191A1C] px-3 py-2 text-sm text-white"
-                        type="number"
-                        form="CollectionFilters-{{ section.id }}"
+                        class="collection-price-slider absolute inset-x-0 top-1/2 w-full -translate-y-1/2"
+                        type="range"
+                        form="{{ grid_form_id }}"
                         name="{{ filter.min_value.param_name }}"
                         min="0"
-                        {% if filter.range_max != blank %}
-                          max="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
-                        {% endif %}
-                        {% if filter.min_value.value != blank %}
-                          value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"
-                        {% endif %}
-                        placeholder="0"
+                        max="{{ price_max }}"
+                        step="1"
+                        value="{{ price_min_value }}"
+                        data-collection-filter-input
+                        data-price-min
+                        aria-label="Minimum price"
                       >
-                    </label>
-
-                    <label class="text-xs font-semibold uppercase tracking-wide text-[#C1C1C1]/70">
-                      Max
                       <input
-                        class="mt-2 w-full rounded-md border border-white/10 bg-[#191A1C] px-3 py-2 text-sm text-white"
-                        type="number"
-                        form="CollectionFilters-{{ section.id }}"
+                        class="collection-price-slider absolute inset-x-0 top-1/2 w-full -translate-y-1/2"
+                        type="range"
+                        form="{{ grid_form_id }}"
                         name="{{ filter.max_value.param_name }}"
                         min="0"
-                        {% if filter.range_max != blank %}
-                          max="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
-                        {% endif %}
-                        {% if filter.max_value.value != blank %}
-                          value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"
-                        {% endif %}
-                        placeholder="{{ filter.range_max | money_without_currency }}"
+                        max="{{ price_max }}"
+                        step="1"
+                        value="{{ price_max_value }}"
+                        data-collection-filter-input
+                        data-price-max
+                        aria-label="Maximum price"
                       >
-                    </label>
+                    </div>
+
+                    <div class="mt-3 flex items-center justify-between text-[11px] font-bold text-[#C1C1C1]/55">
+                      <span>{{ 0 | money_without_trailing_zeros }}</span>
+                      <span>{{ filter.range_max | money_without_trailing_zeros }}</span>
+                    </div>
                   </div>
               {% endcase %}
             </div>
           </details>
         {% endfor %}
 
-        {% if collection.filters == empty %}
+        {% if grid_filters == empty %}
           <p class="text-sm leading-6 text-[#C1C1C1]/80">
-            Add filters in Shopify Search & Discovery to show them here.
+            {% if is_search_page %}
+              Product filters are not available for this search yet.
+            {% else %}
+              Add filters in Shopify Search & Discovery to show them here.
+            {% endif %}
           </p>
         {% endif %}
 
-        <button class="mt-5 w-full rounded-md bg-[#178e79] px-5 py-3 text-sm font-bold uppercase tracking-wide text-white hover:bg-[#147967]" type="submit" form="CollectionFilters-{{ section.id }}">
+        <button class="hidden mt-5 w-full rounded-md bg-[var(--color-primary)] px-5 py-3 text-sm font-bold uppercase tracking-wide text-white hover:bg-[#147967]" type="submit" form="{{ grid_form_id }}">
           Apply filters
         </button>
       </aside>
 
-      <div>
+      <div data-collection-results>
         <div class="mb-5 flex flex-col gap-4 border-b border-white/10 pb-5 md:flex-row md:items-center md:justify-between">
           <div class="flex flex-wrap gap-2">
-            {% for filter in collection.filters %}
+            {% for filter in grid_filters %}
               {% for value in filter.active_values %}
-                <a class="rounded-full border border-[#178e79]/40 bg-[#178e79]/10 px-3 py-1 text-sm text-[#178e79]" href="{{ value.url_to_remove }}">
-                  {{ value.label }} ×
+                <a class="rounded-full border border-[var(--color-primary)]/40 bg-[var(--color-primary)]/10 px-3 py-1 text-sm text-[var(--color-primary)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 hover:text-white" href="{{ value.url_to_remove }}" data-collection-ajax-link>
+                  {{ value.label }} &times;
                 </a>
               {% endfor %}
 
               {% if filter.type == 'price_range' %}
                 {% if filter.min_value.value != blank or filter.max_value.value != blank %}
-                  <a class="rounded-full border border-[#178e79]/40 bg-[#178e79]/10 px-3 py-1 text-sm text-[#178e79]" href="{{ filter.url_to_remove }}">
-                    {{ filter.min_value.value | default: 0 | money }} - {{ filter.max_value.value | default: filter.range_max | money }} ×
+                  <a class="rounded-full border border-[var(--color-primary)]/40 bg-[var(--color-primary)]/10 px-3 py-1 text-sm text-[var(--color-primary)] transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 hover:text-white" href="{{ filter.url_to_remove }}" data-collection-ajax-link>
+                    {{ filter.min_value.value | default: 0 | money }} - {{ filter.max_value.value | default: filter.range_max | money }} &times;
                   </a>
                 {% endif %}
               {% endif %}
             {% endfor %}
           </div>
 
-          <label class="flex items-center gap-3 text-sm font-semibold uppercase tracking-wide text-white">
-            Sort
-            <select class="rounded-md border border-white/10 bg-[#26282C] px-3 py-2 text-sm text-white" name="sort_by" form="CollectionFilters-{{ section.id }}" onchange="this.form.submit()">
-              {% assign sort_by = collection.sort_by | default: collection.default_sort_by %}
-              {% for option in collection.sort_options %}
-                <option
-                  value="{{ option.value }}"
-                  {% if option.value == sort_by %}
-                    selected
-                  {% endif %}
-                >
-                  {{ option.name }}
-                </option>
-              {% endfor %}
-            </select>
-          </label>
+          {% if grid_sort_options != blank %}
+            <label class="flex items-center gap-3 text-sm font-semibold uppercase tracking-wide text-white">
+              Sort
+              <select class="rounded-md border border-white/10 bg-[#26282C] px-3 py-2 text-sm text-white" name="sort_by" form="{{ grid_form_id }}" data-collection-sort>
+                {% for option in grid_sort_options %}
+                  <option
+                    value="{{ option.value }}"
+                    {% if option.value == grid_sort_by %}
+                      selected
+                    {% endif %}
+                  >
+                    {{ option.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </label>
+          {% endif %}
         </div>
 
-        {% paginate collection.products by section.settings.products_per_page %}
-          {% if collection.products.size > 0 %}
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              {% for product in collection.products %}
-                <article class="group overflow-hidden rounded-lg border border-white/10 bg-[#191A1C] shadow-[0_12px_30px_rgba(0,0,0,0.25)] transition hover:-translate-y-1 hover:border-[#178e79]/60 hover:shadow-[0_18px_45px_rgba(0,0,0,0.35)]">
-                  <div class="relative aspect-square overflow-hidden bg-[#26282C]">
-                    <a class="block h-full w-full" href="{{ product.url | within: collection }}">
-                      {% if product.featured_image %}
-                        {{
-                          product.featured_image
-                          | image_url: width: 720
-                          | image_tag:
-                            alt: product.title,
-                            loading: 'lazy',
-                            class: 'h-full w-full object-cover transition duration-300 group-hover:scale-105'
-                        }}
-                      {% else %}
-                        <div class="flex h-full w-full items-center justify-center px-6 text-center text-sm text-[#C1C1C1]/70">
-                          {{ product.title }}
-                        </div>
-                      {% endif %}
-                    </a>
-
-                    {% if product.tags contains 'New' or product.tags contains 'new' %}
-                      <span class="absolute left-4 top-4 rounded bg-[#178e79] px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-white shadow-lg">
-                        New
-                      </span>
-                    {% endif %}
-
-                    <button class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#191A1C]/70 text-white/70 backdrop-blur transition hover:border-[#178e79] hover:text-[#178e79]" type="button" aria-label="Add {{ product.title | escape }} to wishlist">
-                      <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z" stroke="currentColor" stroke-width="1.8" />
-                      </svg>
-                    </button>
-                  </div>
-
-                  <div class="p-5">
-                    {% if product.type != blank %}
-                      <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-[#C1C1C1]/70">{{ product.type }}</p>
-                    {% endif %}
-
-                    <h3 class="mb-2 text-base font-bold leading-snug text-white">
-                      <a class="transition hover:text-[#178e79]" href="{{ product.url | within: collection }}">{{ product.title }}</a>
-                    </h3>
-
-
-                    {% render 'product-rating', product: product %}
-
-                    <div class="mb-4 text-lg font-bold text-white">{{ product.price | money }}</div>
-
-                    {% assign product_form_id = 'collection-product-form-' | append: section.id | append: '-' | append: product.id %}
-                    {% form 'product', product, id: product_form_id %}
-                      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
-                      <input type="hidden" name="quantity" value="1">
-                      <button
-                        class="flex w-full items-center justify-center gap-2 rounded-md bg-[#178e79] px-4 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-[#147967] disabled:cursor-not-allowed disabled:opacity-50"
-                        type="submit"
-                        {% unless product.available %}
-                          disabled
-                        {% endunless %}
-                      >
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M6 6h15l-2 8H8L6 6Zm0 0L5.2 3H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                          <circle cx="9" cy="20" r="1.5" fill="currentColor" />
-                          <circle cx="18" cy="20" r="1.5" fill="currentColor" />
-                        </svg>
-                        {% if product.available %}
-                          Add to Cart
-                        {% else %}
-                          Sold Out
-                        {% endif %}
-                      </button>
-                    {% endform %}
-                  </div>
-                </article>
-              {% endfor %}
-            </div>
-          {% else %}
-            <div class="rounded-lg border border-white/10 bg-[#26282C]/70 p-8 text-center text-[#C1C1C1]">
-              No products match these filters.
-            </div>
-          {% endif %}
-
-          <div class="mt-8">
-            {{ paginate | default_pagination }}
-          </div>
-        {% endpaginate %}
+        {% if is_search_page %}
+          {% paginate search.results by section.settings.products_per_page %}
+            {% render 'product-grid-results',
+              items: search.results,
+              is_search_page: true,
+              grid_empty_text: grid_empty_text,
+              grid_section_id: section.id,
+              paginate_object: paginate
+            %}
+          {% endpaginate %}
+        {% else %}
+          {% paginate collection.products by section.settings.products_per_page %}
+            {% render 'product-grid-results',
+              items: collection.products,
+              is_search_page: false,
+              grid_empty_text: grid_empty_text,
+              grid_section_id: section.id,
+              paginate_object: paginate
+            %}
+          {% endpaginate %}
+        {% endif %}
       </div>
     </div>
+  {% endif %}
 </section>
+
+<script>
+  (() => {
+    const sectionId = {{ section.id | json }};
+    const rootSelector = `[data-collection-ajax-section="${sectionId}"]`;
+    const root = document.querySelector(rootSelector);
+
+    if (!root || root.dataset.ajaxBound === 'true') return;
+
+    root.dataset.ajaxBound = 'true';
+
+    const formatPrice = (range, value) => {
+      const symbol = range.dataset.moneyFormat || '';
+      const number = Number(value || 0);
+
+      return `${symbol}${number.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+    };
+
+    const updatePriceRange = (range, activeInput = null) => {
+      const minInput = range.querySelector('[data-price-min]');
+      const maxInput = range.querySelector('[data-price-max]');
+      const minLabel = range.querySelector('[data-price-min-label]');
+      const maxLabel = range.querySelector('[data-price-max-label]');
+      const fill = range.querySelector('[data-price-range-fill]');
+
+      if (!minInput || !maxInput) return;
+
+      let minValue = Number(minInput.value || 0);
+      let maxValue = Number(maxInput.value || 0);
+      const maxLimit = Number(maxInput.max || 0);
+
+      if (minValue > maxValue) {
+        if (activeInput === minInput) {
+          maxValue = minValue;
+          maxInput.value = String(maxValue);
+        } else {
+          minValue = maxValue;
+          minInput.value = String(minValue);
+        }
+      }
+
+      if (minLabel) minLabel.textContent = formatPrice(range, minValue);
+      if (maxLabel) maxLabel.textContent = formatPrice(range, maxValue);
+
+      if (fill && maxLimit > 0) {
+        fill.style.left = `${(minValue / maxLimit) * 100}%`;
+        fill.style.right = `${100 - (maxValue / maxLimit) * 100}%`;
+      }
+    };
+
+    const initPriceRanges = () => {
+      root.querySelectorAll('[data-price-range]').forEach((range) => updatePriceRange(range));
+    };
+
+    const getFetchUrl = (url) => {
+      const nextUrl = new URL(url, window.location.origin);
+      nextUrl.searchParams.set('section_id', sectionId);
+      return nextUrl;
+    };
+
+    const setLoading = (isLoading) => {
+      const results = root.querySelector('[data-collection-results]');
+
+      root.setAttribute('aria-busy', String(isLoading));
+
+      if (!results) return;
+
+      results.classList.toggle('pointer-events-none', isLoading);
+      results.classList.toggle('opacity-50', isLoading);
+    };
+
+    const replaceSection = (html, url, updateHistory = true) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const nextRoot = doc.querySelector(rootSelector);
+
+      if (!nextRoot) {
+        window.location.href = url;
+        return;
+      }
+
+      root.innerHTML = nextRoot.innerHTML;
+      initPriceRanges();
+
+      if (updateHistory) {
+        window.history.pushState({ collectionAjax: true }, '', url);
+      }
+
+      const results = root.querySelector('[data-collection-results]');
+      if (results) {
+        results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    const loadUrl = async (url, updateHistory = true) => {
+      setLoading(true);
+
+      try {
+        const requestUrl = getFetchUrl(url);
+        const response = await fetch(requestUrl, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+
+        if (!response.ok) throw new Error('Collection request failed');
+
+        replaceSection(await response.text(), url, updateHistory);
+      } catch (error) {
+        window.location.href = url;
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    const getFormUrl = (form) => {
+      const params = new URLSearchParams();
+      const formData = new FormData(form);
+
+      formData.forEach((value, key) => {
+        if (String(value).trim() !== '') {
+          params.append(key, value);
+        }
+      });
+
+      const url = new URL(form.action, window.location.origin);
+      url.search = params.toString();
+
+      return url.toString();
+    };
+
+    root.addEventListener('submit', (event) => {
+      const form = event.target.closest(`#ProductGridFilters-${sectionId}, #ProductGridSearch-${sectionId}`);
+      if (!form) return;
+
+      event.preventDefault();
+      loadUrl(getFormUrl(form));
+    });
+
+    root.addEventListener('change', (event) => {
+      if (!event.target.matches('[data-collection-sort], [data-collection-filter-input]')) return;
+
+      const form = root.querySelector(`#ProductGridFilters-${sectionId}`);
+      if (form) {
+        loadUrl(getFormUrl(form));
+      }
+    });
+
+    root.addEventListener('input', (event) => {
+      const range = event.target.closest('[data-price-range]');
+      if (!range) return;
+
+      updatePriceRange(range, event.target);
+    });
+
+    root.addEventListener('click', (event) => {
+      const link = event.target.closest('[data-collection-ajax-link]');
+      if (!link || !root.contains(link)) return;
+
+      event.preventDefault();
+      loadUrl(link.href);
+    });
+
+    window.addEventListener('popstate', () => {
+      loadUrl(window.location.href, false);
+    });
+
+    initPriceRanges();
+  })();
+</script>
+
+{% stylesheet %}
+  .collection-price-slider {
+    appearance: none;
+    background: transparent;
+    height: 1rem;
+    pointer-events: none;
+  }
+
+  .collection-price-slider::-webkit-slider-thumb {
+    appearance: none;
+    background: #20b89f;
+    border: 2px solid #ffffff;
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px rgba(23, 142, 121, 0.18), 0 8px 18px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    height: 18px;
+    pointer-events: auto;
+    width: 18px;
+  }
+
+  .collection-price-slider::-moz-range-thumb {
+    background: #20b89f;
+    border: 2px solid #ffffff;
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px rgba(23, 142, 121, 0.18), 0 8px 18px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    height: 18px;
+    pointer-events: auto;
+    width: 18px;
+  }
+
+  .collection-price-slider::-webkit-slider-runnable-track {
+    background: transparent;
+    height: 4px;
+  }
+
+  .collection-price-slider::-moz-range-track {
+    background: transparent;
+    height: 4px;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:general.collection",
+  "name": "Product grid",
   "settings": [
     {
       "type": "range",
@@ -253,6 +500,12 @@
       "max": 48,
       "step": 4,
       "default": 20
+    },
+    {
+      "type": "textarea",
+      "id": "search_intro",
+      "label": "Search intro text",
+      "default": "Search our catalog for gear, apparel, and everyday essentials."
     }
   ]
 }

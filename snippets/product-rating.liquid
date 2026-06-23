@@ -12,7 +12,7 @@
   </div>
 {% else %}
   <div class="{{ rating_class }} flex items-center gap-3">
-    <div class="flex text-[#178e79]">
+    <div class="flex text-[var(--color-primary)]">
       {% for i in (1..5) %}
         {% if i <= rating %}
           <span>★</span>

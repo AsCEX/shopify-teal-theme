@@ -4,7 +4,7 @@
     <div class="hidden mb-8 flex items-end justify-between gap-4">
       <div class="hidden">
         {% if section.settings.subheading != blank %}
-          <p class="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#178e79]">
+          <p class="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-[var(--color-primary)]">
             {{ section.settings.subheading }}
           </p>
         {% endif %}
@@ -19,7 +19,7 @@
       {% if section.settings.button_label != blank %}
         <a
           href="{{ section.settings.button_link }}"
-          class="hidden rounded-full border border-[#178e79]/50 px-5 py-2 text-sm font-semibold text-[#178e79] transition hover:bg-[#178e79] hover:text-white md:inline-flex"
+          class="hidden rounded-full border border-[var(--color-primary)]/50 px-5 py-2 text-sm font-semibold text-[var(--color-primary)] transition hover:bg-[var(--color-primary)] hover:text-white md:inline-flex"
         >
           {{ section.settings.button_label }}
         </a>
@@ -40,7 +40,7 @@
       <div class="mt-8 text-center md:hidden">
         <a
           href="{{ section.settings.button_link }}"
-          class="inline-flex rounded-full bg-[#178e79] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1aa88f]"
+          class="inline-flex rounded-full bg-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1aa88f]"
         >
           {{ section.settings.button_label }}
         </a>
